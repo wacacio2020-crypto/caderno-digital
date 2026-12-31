@@ -9,11 +9,11 @@
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script>document.documentElement.dataset.theme=localStorage.getItem("caderno-digital-tema")||"papel"</script>
-<link rel="stylesheet" href="styles.css?v=20261231-4">
+<link rel="stylesheet" href="styles.css?v=20261231-5">
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="cd-icon" src="icon.png?v=20261231-4" alt="Ícone do Caderno Digital">
+  <div class="brand"><img class="cd-icon" src="icon.png?v=20261231-5" alt="Ícone do Caderno Digital">
     <div><strong>Caderno Digital</strong><small>organizado, leve e seu</small></div>
   </div>
   <div class="top-search">
@@ -54,6 +54,7 @@
       <div class="btn-group">
         <button id="btnPin" class="btn ghost small" title="Bloqueio por PIN e digital">🔒 PIN / digital</button>
         <button id="btnSync" class="btn ghost small" title="Conta Google e sincronização">☁ Sincronizar</button>
+        <button id="btnPonte" class="btn ghost small" title="Ponte entre cadernos: notas circulando entre os seus cadernos">🌉 Ponte</button>
       </div>
       <div class="btn-group">
         <button id="btnBackup" class="btn ghost small">⬇ Backup (JSON)</button>
@@ -82,7 +83,7 @@
   <!-- Coluna 3: nota aberta -->
   <section class="col editor" id="editorCol">
     <div id="editorEmpty" class="editor-empty">
-      <img class="cd-icon big" src="icon.png?v=20261231-4" alt="Ícone do Caderno Digital">
+      <img class="cd-icon big" src="icon.png?v=20261231-5" alt="Ícone do Caderno Digital">
       <h2>Escolha uma nota</h2>
       <p>Ou crie uma nova — do zero ou a partir de um modelo.</p>
       <div class="row btn-group"><button class="btn primary" id="btnEmptyNew2">＋ Nova nota</button>
@@ -129,14 +130,16 @@
 </div>
 
 <div id="toast" class="toast" hidden></div>
-<script src="app.js?v=20261231-4"></script>
-<script src="security.js?v=20261231-4"></script>
-<script src="firebase-config.js?v=20261231-4"></script>
-<script src="sync.js?v=20261231-4"></script>
+<script src="app.js?v=20261231-5"></script>
+<script src="security.js?v=20261231-5"></script>
+<script src="firebase-config.js?v=20261231-5"></script>
+<script src="sync.js?v=20261231-5"></script>
+<script src="ponte.js?v=20261231-5"></script>
 <script>
 document.querySelector("#btnPin").onclick = () => window.CadernoSeguranca.configurar();
 document.querySelector("#btnBloqueio").onclick = () => window.CadernoSeguranca.temPin() ? window.CadernoSeguranca.bloquear() : window.CadernoSeguranca.configurar();
 document.querySelector("#btnSync").onclick = () => window.CadernoSync.sincronizar();
+document.querySelector("#btnPonte").onclick = () => window.CadernoPonte.abrirPainel();
 </script>
 </body>
 </html>

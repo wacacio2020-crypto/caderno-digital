@@ -135,6 +135,7 @@ function persistir() {
   salvarTimer = setTimeout(async () => {
     await guardar(estado);
     $("#saveState").textContent = "Salvo neste aparelho ✓";
+    document.dispatchEvent(new CustomEvent("caderno-digital-mudou"));
   }, 350);
 }
 function toast(msg) {
