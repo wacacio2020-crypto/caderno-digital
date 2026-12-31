@@ -281,41 +281,6 @@ select{background:var(--panel);border:1px solid var(--border);border-radius:11px
 [data-theme="papel"] .template-card h3{font-family:var(--hand);font-size:24px;color:var(--ink)}
 [data-theme="papel"] .toast{background:#3a2e20;color:#fbf6ea;border-color:#3a2e20}
 
-/* ---------- capa do caderno (abertura, tema Papel) ---------- */
-.cover{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
- background:radial-gradient(900px 560px at 50% 38%,rgba(212,169,78,.28),transparent 65%),rgba(58,42,24,.72);
- backdrop-filter:blur(3px);cursor:pointer;transition:opacity .45s}
-.cover[hidden]{display:none}
-.cover.fading{opacity:0;pointer-events:none}
-.cover-book{position:relative;width:min(440px,86vw);aspect-ratio:3/4.05;perspective:1600px}
-.cover-pages{position:absolute;inset:6px -6px 6px 10px;border-radius:3px 12px 12px 3px;
- background:linear-gradient(90deg,transparent 0 44px,rgba(200,70,60,.5) 44px 46px,transparent 46px),
- repeating-linear-gradient(180deg,transparent 0 31px,rgba(90,130,190,.35) 31px 32px),
- linear-gradient(180deg,#fffdf6,#fbf3df);
- box-shadow:0 24px 50px rgba(30,20,8,.5);padding:64px 36px 30px 70px}
-.cover-pages-title{font-family:"Caveat","Segoe Print",cursive;font-size:44px;font-weight:700;color:#2b3a67;line-height:32px}
-.cover-pages-sub{font-family:"Caveat","Segoe Print",cursive;font-size:25px;color:#b3543f;line-height:32px}
-.cover-front{position:absolute;inset:0;transform-origin:left center;transform:rotateY(0deg);
- transition:transform 1.05s cubic-bezier(.55,.06,.35,1);
- border-radius:6px 16px 16px 6px;overflow:hidden;
- background:radial-gradient(520px 340px at 78% 8%,rgba(255,255,255,.16),transparent 60%),
- repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 5px),
- linear-gradient(135deg,#35755a,#2e6b4f 45%,#224f3a);
- box-shadow:inset 14px 0 26px rgba(0,0,0,.38),inset -3px 0 8px rgba(255,255,255,.14),0 28px 56px rgba(30,20,8,.55);
- backface-visibility:hidden}
-.cover.open .cover-front{transform:rotateY(-163deg)}
-.cover-elastic{position:absolute;top:0;bottom:0;right:34px;width:9px;background:linear-gradient(90deg,#8c3b2c,#b3543f,#8c3b2c);box-shadow:0 0 8px rgba(0,0,0,.4)}
-.cover-label{position:absolute;left:50%;top:16%;transform:translateX(-50%) rotate(-1.2deg);width:76%;
- background:linear-gradient(90deg,transparent 0 30px,rgba(200,70,60,.5) 30px 32px,transparent 32px),
- repeating-linear-gradient(180deg,transparent 0 29px,rgba(90,130,190,.32) 29px 30px),#fffdf6;
- border:1px solid #d8c9a8;border-radius:4px;padding:20px 22px 16px 46px;
- box-shadow:0 10px 22px rgba(30,20,8,.35);color:#3a2e20}
-.cover-label-kicker{font-family:"Caveat","Segoe Print",cursive;font-size:21px;color:#b3543f;line-height:30px}
-.cover-label-title{font-family:"Caveat","Segoe Print",cursive;font-size:43px;font-weight:700;color:#2b3a67;line-height:30px;margin:8px 0 16px}
-.cover-label-line{font-family:"Caveat","Segoe Print",cursive;font-size:24px;line-height:30px;color:#3a2e20}
-.cover-label-line span{color:#97836a}
-.cover-hint{font-family:"Caveat","Segoe Print",cursive;font-size:25px;color:#f3ead6}
-@media(prefers-reduced-motion:reduce){.cover-front{transition:none}.cover{transition:none}}
 @media(max-width:980px){[data-theme="papel"] .stitch,[data-theme="papel"] .spiral{display:none}
  [data-theme="papel"] .editor{padding:18px 14px}
  [data-theme="papel"] .editor-inner{padding:20px 22px 24px 62px}}
@@ -328,7 +293,8 @@ select{background:var(--panel);border:1px solid var(--border);border-radius:11px
  text-align:center;box-shadow:0 28px 60px rgba(0,0,0,.45);width:min(360px,90vw)}
 .lock-card h2{margin:14px 0 6px}.lock-card p{opacity:.75;margin:0 0 18px}
 .lock-card input{width:100%;box-sizing:border-box;font-size:22px;text-align:center;letter-spacing:6px;
- padding:12px;border-radius:12px;border:1px solid rgba(0,0,0,.25);margin-bottom:16px}
+ padding:12px;border-radius:12px;border:1px solid var(--border2,rgba(0,0,0,.25));margin-bottom:16px;
+ background:var(--bg3,#fff);color:var(--text,#3a2e20);-webkit-text-fill-color:var(--text,#3a2e20);caret-color:var(--accent2,#b8860b)}
 .lock-btns{justify-content:center}
 
 /* ---------- menu em cascata de temas (14 temas, amostras visuais) ---------- */
@@ -498,7 +464,7 @@ body.cd-bloqueado .layout,body.cd-bloqueado .topbar{filter:blur(7px);pointer-eve
 .lock-dots span.on{background:var(--accent2,#b8860b);opacity:1;transform:scale(1.15)}
 .lock-pad{display:grid;grid-template-columns:repeat(3,64px);gap:9px;justify-content:center;margin:0 auto 16px}
 .lock-key{height:52px;border-radius:14px;border:1px solid var(--border2,rgba(0,0,0,.18));
- background:var(--panel2,rgba(255,255,255,.55));color:var(--text,#3a2e20);font-size:20px;font-weight:600;cursor:pointer}
+ background:var(--bg3,rgba(255,255,255,.55));color:var(--text,#3a2e20);font-size:20px;font-weight:600;cursor:pointer}
 .lock-key:hover{border-color:var(--accent2,#b8860b);transform:translateY(-1px)}
 .lock-key:active{transform:scale(.96)}
 .lock-card.shake{animation:cd-shake .4s}
@@ -507,7 +473,12 @@ body.cd-bloqueado .layout,body.cd-bloqueado .topbar{filter:blur(7px);pointer-eve
 .lock-config label{display:block;text-align:left;font-size:13px;font-weight:600;margin:12px 0 0;color:var(--text2,#6b5a44)}
 .lock-config input{width:100%;box-sizing:border-box;margin-top:5px;font-size:19px;text-align:center;letter-spacing:5px;
  padding:11px;border-radius:11px;border:1px solid var(--border2,rgba(0,0,0,.25));
- background:var(--panel2,#fff);color:var(--text,#3a2e20)}
+ background:var(--bg3,#fff);color:var(--text,#3a2e20);-webkit-text-fill-color:var(--text,#3a2e20);caret-color:var(--accent2,#b8860b)}
 .lock-info{opacity:.8;line-height:1.45}
 .lock-msg{min-height:20px;font-weight:600;color:var(--accent2,#8a6d1f)}
 .lock-cfg-btns{flex-wrap:wrap;justify-content:center;margin-top:8px}
+
+/* mostrar PIN: caixinha própria, sem depender do olho do navegador */
+.lock-mostrar{display:flex!important;align-items:center;gap:8px;cursor:pointer;font-weight:600}
+.lock-mostrar input{width:auto!important;margin:0!important;accent-color:var(--accent2,#b8860b)}
+.lock-card .lock-mostrar{justify-content:center;margin:-6px 0 14px;font-size:13px;opacity:.85}

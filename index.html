@@ -9,11 +9,11 @@
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script>document.documentElement.dataset.theme=localStorage.getItem("caderno-digital-tema")||"papel"</script>
-<link rel="stylesheet" href="styles.css?v=20261231-3">
+<link rel="stylesheet" href="styles.css?v=20261231-4">
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="cd-icon" src="icon.png?v=20261231-3" alt="Ícone do Caderno Digital">
+  <div class="brand"><img class="cd-icon" src="icon.png?v=20261231-4" alt="Ícone do Caderno Digital">
     <div><strong>Caderno Digital</strong><small>organizado, leve e seu</small></div>
   </div>
   <div class="top-search">
@@ -38,26 +38,6 @@
     </div>
   </div>
 </header>
-
-<!-- Capa do caderno (tema Papel): vira sozinha ao abrir, clique pula -->
-<div id="cover" class="cover" hidden role="button" aria-label="Abrir o caderno" title="Clique para abrir">
-  <div class="cover-book">
-    <div class="cover-pages">
-      <p class="cover-pages-title">Caderno Digital</p>
-      <p class="cover-pages-sub">suas notas, do seu jeito</p>
-    </div>
-    <div class="cover-front">
-      <div class="cover-label">
-        <p class="cover-label-kicker">meu caderno</p>
-        <p class="cover-label-title">Caderno Digital</p>
-        <p class="cover-label-line"><span>Nome:</span> Weverton</p>
-        <p class="cover-label-line"><span>Matéria:</span> ideias, diário e projetos</p>
-      </div>
-      <div class="cover-elastic"></div>
-    </div>
-  </div>
-  <p class="cover-hint">abrindo seu caderno…</p>
-</div>
 
 <main class="layout">
   <div class="stitch" aria-hidden="true"></div>
@@ -102,7 +82,7 @@
   <!-- Coluna 3: nota aberta -->
   <section class="col editor" id="editorCol">
     <div id="editorEmpty" class="editor-empty">
-      <img class="cd-icon big" src="icon.png?v=20261231-3" alt="Ícone do Caderno Digital">
+      <img class="cd-icon big" src="icon.png?v=20261231-4" alt="Ícone do Caderno Digital">
       <h2>Escolha uma nota</h2>
       <p>Ou crie uma nova — do zero ou a partir de um modelo.</p>
       <div class="row btn-group"><button class="btn primary" id="btnEmptyNew2">＋ Nova nota</button>
@@ -149,10 +129,10 @@
 </div>
 
 <div id="toast" class="toast" hidden></div>
-<script src="app.js?v=20261231-3"></script>
-<script src="security.js?v=20261231-3"></script>
-<script src="firebase-config.js?v=20261231-3"></script>
-<script src="sync.js?v=20261231-3"></script>
+<script src="app.js?v=20261231-4"></script>
+<script src="security.js?v=20261231-4"></script>
+<script src="firebase-config.js?v=20261231-4"></script>
+<script src="sync.js?v=20261231-4"></script>
 <script>
 document.querySelector("#btnPin").onclick = () => window.CadernoSeguranca.configurar();
 document.querySelector("#btnBloqueio").onclick = () => window.CadernoSeguranca.temPin() ? window.CadernoSeguranca.bloquear() : window.CadernoSeguranca.configurar();

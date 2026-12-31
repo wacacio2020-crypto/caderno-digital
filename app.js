@@ -325,7 +325,7 @@ const TEMAS = [
   { id: "cafe", nome: "Café", desc: "creme e espresso", cor: "#f1e4d3", amostra: ["#4a2f22", "#f1e4d3", "#fbf3e6", "#b3543f"] },
 ];
 const COR_TEMA = Object.fromEntries(TEMAS.map(t => [t.id, t.cor]));
-function aplicarTema(tema, mostrarCapa = false, persistir = true) {
+function aplicarTema(tema, persistir = true) {
   document.documentElement.dataset.theme = tema;
   /* prévia ao passar o mouse não grava: só o clique confirma e guarda */
   if (persistir) { try { localStorage.setItem("caderno-digital-tema", tema); } catch {} }
@@ -339,27 +339,7 @@ function aplicarTema(tema, mostrarCapa = false, persistir = true) {
   const rotulo = $("#temaAtual"); if (rotulo) rotulo.textContent = atual.nome;
   const sw = $("#temaSwatch");
   if (sw) sw.style.background = `linear-gradient(90deg, ${atual.amostra[0]} 0 34%, ${atual.amostra[1]} 34% 67%, ${atual.amostra[2]} 67% 100%)`;
-  if (mostrarCapa && tema === "papel") abrirCapa();
 }
-/* capa do caderno (tema Papel): vira sozinha, clique pula, nunca trava */
-let capaTimers = [];
-function abrirCapa() {
-  const capa = $("#cover");
-  if (!capa) return;
-  capaTimers.forEach(clearTimeout); capaTimers = [];
-  capa.hidden = false;
-  capa.classList.remove("open", "fading");
-  const semMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const virar = () => capa.classList.add("open");
-  const sumir = () => {
-    capa.classList.add("fading");
-    capaTimers.push(setTimeout(() => { capa.hidden = true; capa.classList.remove("open", "fading"); }, semMovimento ? 0 : 480));
-  };
-  capa.onclick = () => { virar(); capaTimers.forEach(clearTimeout); capaTimers.push(setTimeout(sumir, semMovimento ? 60 : 520)); };
-  capaTimers.push(setTimeout(virar, semMovimento ? 60 : 1000));
-  capaTimers.push(setTimeout(sumir, semMovimento ? 220 : 2150));
-}
-
 /* ---------- eventos ---------- */
 function ligarEventos() {
   /* menu em cascata de temas: amostras visuais, prévia ao passar o mouse */
@@ -373,7 +353,7 @@ function ligarEventos() {
       <span class="theme-option-text"><strong>${t.nome}</strong><small>${t.desc}</small></span>
       <span class="theme-check" aria-hidden="true">✓</span>
     </button>`).join("");
-  aplicarTema(document.documentElement.dataset.theme || "papel", true);
+  aplicarTema(document.documentElement.dataset.theme || "papel");
   let temaConfirmado = document.documentElement.dataset.theme || "papel";
   const fecharPainel = (reverter = true) => {
     painel.hidden = true; btnTema.setAttribute("aria-expanded", "false");
@@ -391,13 +371,12 @@ function ligarEventos() {
   document.addEventListener("click", () => { if (!painel.hidden) fecharPainel(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !painel.hidden) fecharPainel(); });
   grade.querySelectorAll("[data-tema]").forEach(b => {
-    b.addEventListener("mouseenter", () => aplicarTema(b.dataset.tema, false, false));
-    b.addEventListener("focus", () => aplicarTema(b.dataset.tema, false, false));
+    b.addEventListener("mouseenter", () => aplicarTema(b.dataset.tema, false));
+    b.addEventListener("focus", () => aplicarTema(b.dataset.tema, false));
     const confirmar = () => {
       if (painel.hidden && temaConfirmado === b.dataset.tema) return;
-      const anterior = temaConfirmado;
       temaConfirmado = b.dataset.tema;
-      aplicarTema(b.dataset.tema, b.dataset.tema === "papel" && anterior !== "papel");
+      aplicarTema(b.dataset.tema);
       fecharPainel(false);
       toast(`Tema ${b.querySelector("strong")?.textContent || b.dataset.tema} aplicado`);
     };

@@ -31,6 +31,7 @@
     <div id="lockDots" class="lock-dots" aria-hidden="true"></div>
     <input id="lockPin" type="password" inputmode="numeric" autocomplete="current-password"
       maxlength="12" placeholder="PIN" aria-label="PIN">
+    <label class="lock-mostrar"><input type="checkbox" id="lockMostrar"> Mostrar PIN</label>
     <div class="lock-pad" id="lockPad"></div>
     <div class="btn-group lock-btns">
       <button id="lockOpen" class="btn primary">Abrir</button>
@@ -65,7 +66,8 @@
 
   function bloquear() {
     if (!temPin() || pausado()) return;
-    campo.value = ""; msg.textContent = "Digite seu PIN para abrir.";
+    campo.value = ""; campo.type = "password"; $("#lockMostrar").checked = false;
+    msg.textContent = "Digite seu PIN para abrir.";
     $("#lockBio").hidden = !localStorage.getItem(K_BIO);
     desenharDots();
     tela.hidden = false;
@@ -91,6 +93,7 @@
     } catch (e) { msg.textContent = "Erro ao conferir o PIN: " + (e && e.message || e); }
   }
   $("#lockOpen").onclick = tentarAbrir;
+  $("#lockMostrar").onchange = e => { campo.type = e.target.checked ? "text" : "password"; campo.focus(); };
   campo.addEventListener("keydown", e => { if (e.key === "Enter") tentarAbrir(); });
 
   /* ---------- digital (biometria do aparelho) ---------- */
@@ -142,6 +145,7 @@
       <input id="lockNovo" type="password" inputmode="numeric" maxlength="12" autocomplete="new-password"></label>
     <label>Repita o PIN novo
       <input id="lockNovo2" type="password" inputmode="numeric" maxlength="12" autocomplete="new-password"></label>
+    <label class="lock-mostrar"><input type="checkbox" id="lockCfgMostrar"> Mostrar PIN</label>
     <p id="lockCfgMsg" class="lock-msg" role="status"></p>
     <div class="btn-group lock-cfg-btns">
       <button id="lockCfgSalvar" class="btn primary"></button>
@@ -155,6 +159,8 @@
   const soNumeros = el => el.addEventListener("input",
     () => el.value = el.value.replace(/\D/g, "").slice(0, 12));
   ["#lockAtual", "#lockNovo", "#lockNovo2"].forEach(s => soNumeros($(s)));
+  $("#lockCfgMostrar").onchange = e => ["#lockAtual", "#lockNovo", "#lockNovo2"]
+    .forEach(sel => $(sel).type = e.target.checked ? "text" : "password");
 
   function atualizarBotao() {
     const rotulo = temPin() ? "🔒 Bloquear" : "🔒 Criar PIN";
@@ -173,6 +179,8 @@
     $("#lockCfgBio").hidden = !g;
     ["#lockAtual", "#lockNovo", "#lockNovo2"].forEach(s => $(s).value = "");
     avisar("");
+    $("#lockCfgMostrar").checked = false;
+    ["#lockAtual", "#lockNovo", "#lockNovo2"].forEach(sel => $(sel).type = "password");
     modal.hidden = false;
     setTimeout(() => $(g ? "#lockAtual" : "#lockNovo").focus(), 60);
   }
