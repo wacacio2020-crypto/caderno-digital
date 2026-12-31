@@ -1,0 +1,19 @@
+{
+  "name": "caderno-digital",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Caderno Digital — caderno de anotações leve em 3 colunas",
+  "scripts": {
+    "preparar": "node tools/preparar-web.mjs",
+    "build": "node tools/preparar-web.mjs",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0",
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}

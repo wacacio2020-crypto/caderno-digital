@@ -1,0 +1,332 @@
+/* fonte manuscrita local (Caveat, OFL) — funciona offline, sem rede */
+@font-face{font-family:"Caveat";font-style:normal;font-weight:500 700;font-display:swap;
+ src:url("fonts/caveat-latin.woff2") format("woff2");
+ unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Caveat";font-style:normal;font-weight:500 700;font-display:swap;
+ src:url("fonts/caveat-latin-ext.woff2") format("woff2");
+ unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+*{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
+
+/* ---------- temas ---------- */
+:root,[data-theme="indigo"]{
+ --bg:#070a14;--bg2:#0d1120;--bg3:#141a2e;--bg4:#1d2745;--panel:rgba(20,26,46,.72);
+ --border:#232c4a;--border2:#34426e;--text:#eef1fa;--text2:#aab4cf;--text3:#707c9c;
+ --accent:#7c5cff;--accent2:#38bdf8;--grad:linear-gradient(120deg,#7c5cff,#38bdf8);
+ --soft:rgba(124,92,255,.16);--glow1:rgba(124,92,255,.28);--glow2:rgba(56,189,248,.18);
+ --green:#3ddc97;--amber:#ffb84d;--pink:#ff6b9d;--red:#fb7185;
+ --card:linear-gradient(180deg,rgba(29,39,69,.85),rgba(17,22,40,.75));
+ --shadow:0 14px 34px rgba(2,6,20,.45);--topbar:rgba(11,15,30,.88);--radius:16px;
+}
+[data-theme="claro"]{
+ --bg:#eef1f8;--bg2:#ffffff;--bg3:#f4f6fc;--bg4:#e6ebf7;--panel:rgba(255,255,255,.82);
+ --border:#dbe2f1;--border2:#b9c6e2;--text:#17203a;--text2:#4b5878;--text3:#8490ad;
+ --accent:#6d4aff;--accent2:#0284c7;--grad:linear-gradient(120deg,#6d4aff,#0ea5e9);
+ --soft:rgba(109,74,255,.12);--glow1:rgba(124,92,255,.16);--glow2:rgba(56,189,248,.14);
+ --card:linear-gradient(180deg,#ffffff,#f7f9fe);
+ --shadow:0 14px 30px rgba(51,65,110,.14);--topbar:rgba(255,255,255,.9);
+}
+[data-theme="preto"]{
+ --bg:#000000;--bg2:#08080a;--bg3:#101014;--bg4:#1a1a20;--panel:rgba(16,16,20,.85);
+ --border:#26262e;--border2:#3d3d48;--text:#f5f1e6;--text2:#b8b2a4;--text3:#7d786c;
+ --accent:#d4a94e;--accent2:#f0d48a;--grad:linear-gradient(120deg,#b98a2f,#f0d48a);
+ --soft:rgba(212,169,78,.15);--glow1:rgba(212,169,78,.14);--glow2:rgba(212,169,78,.07);
+ --card:linear-gradient(180deg,#141418,#0b0b0e);
+ --shadow:0 14px 34px rgba(0,0,0,.65);--topbar:rgba(5,5,7,.92);
+}
+html,body{height:100%}
+body{font-family:-apple-system,"Segoe UI",Inter,Roboto,"Helvetica Neue",sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden;transition:background .25s,color .25s}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(950px 520px at 12% -12%,var(--glow1),transparent 62%),radial-gradient(850px 470px at 96% -12%,var(--glow2),transparent 62%)}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--text)}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- botões unidos (bloco único, divisória fina, hover muda de cor) ---------- */
+.btn-group{display:inline-flex;align-items:stretch;background:var(--panel);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+.btn-group>*{border-radius:0!important;border:none!important;box-shadow:none!important}
+.btn-group>*+*{border-left:1px solid var(--border)!important}
+.btn-group .btn,.btn-group .icon-btn{transition:background .15s,color .15s,filter .15s}
+.btn-group .btn:hover,.btn-group .icon-btn:hover{background:var(--soft);color:var(--text)}
+.btn-group .btn.primary{background:var(--grad);color:#fff}
+.btn-group .btn.primary:hover{filter:brightness(1.15);background:var(--grad);color:#fff}
+.btn-group .icon-btn.danger:hover{background:rgba(251,113,133,.18);color:var(--red)}
+.theme-group button{padding:8px 12px;font-size:12.5px;font-weight:600;color:var(--text2)}
+.theme-group button:hover{background:var(--soft);color:var(--text)}
+.theme-group button.active{background:var(--grad);color:#fff}
+
+/* ---------- topo com identidade e brilho ---------- */
+.topbar{min-height:70px;flex-shrink:0;display:flex;align-items:center;gap:18px;padding:10px 18px;background:var(--topbar);border-bottom:1px solid var(--border);position:relative;z-index:5;backdrop-filter:blur(14px)}
+.topbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--grad);opacity:.85;filter:blur(.4px)}
+.brand{display:flex;align-items:center;gap:13px;min-width:216px}
+.brand strong{font-size:18px;letter-spacing:-.02em;display:block;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{color:var(--text3);font-size:11.5px}
+.cd-icon{width:46px;height:46px;border-radius:14px;flex-shrink:0;object-fit:cover;box-shadow:0 10px 26px var(--glow1),0 0 0 1px var(--border2)}
+.cd-icon.big{width:92px;height:92px;border-radius:24px}
+.top-search{flex:1;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--border);border-radius:99px;padding:0 16px;height:42px;color:var(--text3);box-shadow:var(--shadow)}
+.top-search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.top-search input{flex:1;background:none;border:none;outline:none;min-width:0}
+.top-actions{display:flex;align-items:center;gap:12px;margin-left:auto}
+.save-state{color:var(--text3);font-size:12px;white-space:nowrap}
+.btn{border-radius:99px;padding:10px 17px;font-weight:600;font-size:13.5px;border:1px solid transparent;transition:.15s;white-space:nowrap}
+.btn.primary{background:var(--grad);color:#fff;box-shadow:0 6px 18px var(--glow1)}
+.btn.primary:hover{filter:brightness(1.12)}
+.btn.ghost{background:var(--bg3);border-color:var(--border);color:var(--text2)}
+.btn.ghost:hover{color:var(--text);border-color:var(--border2);background:var(--soft)}
+.btn.small{padding:7px 13px;font-size:12.5px}
+.btn.danger-btn{background:rgba(251,113,133,.15);color:var(--red);border-color:rgba(251,113,133,.4)}
+.icon-btn{width:38px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;color:var(--text2);font-size:15px;border-radius:10px}
+.icon-btn:hover{background:var(--bg4);color:var(--text)}
+.icon-btn.active{color:var(--amber);background:rgba(255,184,77,.14)}
+.icon-btn.danger:hover{color:var(--red);background:rgba(251,113,133,.12)}
+
+/* ---------- 3 colunas ---------- */
+.layout{flex:1;display:grid;grid-template-columns:272px 356px 1fr;min-height:0;position:relative}
+.col{min-height:0;overflow-y:auto}
+.notebooks{background:var(--panel);border-right:1px solid var(--border);padding:18px 12px;display:flex;flex-direction:column;backdrop-filter:blur(8px)}
+.notes{padding:18px 14px;border-right:1px solid var(--border)}
+.editor{padding:22px 38px}
+.editor-inner{max-width:840px;margin:0 auto}
+.col-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:0 6px}
+.col-head h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.13em;color:var(--text3)}
+.notes-head h2{font-size:20px;text-transform:none;letter-spacing:-.02em;color:var(--text)}
+.notes-head small{color:var(--text3)}
+select{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:8px 10px;font-size:13px;outline:none;box-shadow:var(--shadow)}
+
+/* cadernos com cor própria */
+.nb-item{--c:var(--accent);display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 10px;border-radius:11px;color:var(--text2);font-size:14px;transition:.13s;position:relative}
+.nb-item:hover{background:var(--bg3);color:var(--text)}
+.nb-item.active{background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--text);font-weight:650;box-shadow:inset 3px 0 0 var(--c)}
+.nb-dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex-shrink:0;box-shadow:0 0 10px var(--c)}
+.nb-item .count{margin-left:auto;font-size:11.5px;background:var(--bg4);padding:1px 8px;border-radius:99px;color:var(--text2)}
+.nb-item.child{padding-left:30px;font-size:13.5px}
+.nb-item.child .nb-dot{width:7px;height:7px;opacity:.85}
+.nb-sep{height:1px;background:var(--border);margin:12px 6px}
+.side-section{margin-top:20px;padding:0 6px}
+.side-section h3{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--text3);margin-bottom:9px}
+.tag-chip{--c:var(--accent2);display:inline-flex;gap:6px;align-items:center;margin:0 6px 7px 0;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);color:var(--c);font-size:12px;font-weight:600;transition:.13s}
+.tag-chip:hover,.tag-chip.active{background:color-mix(in srgb,var(--c) 28%,transparent);color:var(--text)}
+.tag-chip .count{color:var(--text3)}
+.side-foot{margin-top:auto;padding-top:18px}
+.side-foot .btn-group{width:100%}
+.side-foot .btn{flex:1;text-align:center}
+.file-label{cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+
+/* cartões de nota com respiro, sombra e cor do caderno */
+.note-list{display:flex;flex-direction:column;gap:12px}
+.note-card{--c:var(--accent);text-align:left;width:100%;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px 15px 20px;transition:.15s;position:relative;box-shadow:var(--shadow);overflow:hidden}
+.note-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.note-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.note-card.active{border-color:var(--c);box-shadow:0 0 0 1px var(--c),var(--shadow)}
+.note-card h3{font-size:15.5px;letter-spacing:-.01em;margin-bottom:6px;display:flex;gap:7px;align-items:baseline;line-height:1.35}
+.note-card h3 .fav{color:var(--amber);font-size:13px}
+.note-card p{color:var(--text2);font-size:13px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.note-card .card-meta{margin-top:11px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mini-tag{--c:var(--accent2);font-size:11px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);padding:2px 8px;border-radius:99px}
+.card-date{margin-left:auto;color:var(--text3);font-size:11.5px}
+.empty{text-align:center;color:var(--text3);padding:48px 10px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.empty-icon{font-size:36px}
+
+/* ---------- editor: tipografia confortável ---------- */
+.editor-empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--text2);text-align:center}
+.editor-empty h2{color:var(--text)}
+.row{display:flex}
+.editor-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.spacer{flex:1}
+.trash-banner{display:flex;gap:12px;align-items:center;background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.35);color:var(--red);border-radius:14px;padding:10px 14px;margin-bottom:16px;font-size:13.5px}
+.note-title{width:100%;background:none;border:none;outline:none;font-family:Georgia,"Times New Roman",serif;font-size:36px;font-weight:700;letter-spacing:-.02em;line-height:1.2;padding:6px 0;color:var(--text)}
+.note-title::placeholder{color:var(--text3)}
+.meta-row{display:flex;gap:14px;align-items:center;border-bottom:1px solid var(--border);padding:10px 0 16px;margin-bottom:20px}
+.note-tags{flex:1;background:none;border:none;outline:none;color:var(--accent2);font-size:13.5px;min-width:0}
+.note-tags::placeholder{color:var(--text3)}
+.note-meta{color:var(--text3);font-size:12px;white-space:nowrap}
+.note-body{width:100%;min-height:54vh;background:none;border:none;outline:none;resize:vertical;font-family:Georgia,"Times New Roman",serif;font-size:17.5px;line-height:1.9;color:var(--text)}
+.note-body::placeholder{color:var(--text3)}
+.note-preview{font-family:Georgia,"Times New Roman",serif;font-size:17.5px;line-height:1.9;color:var(--text);min-height:54vh}
+.note-preview h1{font-size:28px;margin:.7em 0 .4em}.note-preview h2{font-size:22px;margin:.95em 0 .4em}
+.note-preview h3{font-size:18px;margin:.9em 0 .35em}
+.note-preview p{margin:.6em 0}.note-preview ul,.note-preview ol{margin:.5em 0 .5em 1.3em}
+.note-preview blockquote{border-left:3px solid var(--accent);padding-left:14px;color:var(--text2);margin:.7em 0}
+.note-preview code{background:var(--bg4);padding:1px 6px;border-radius:6px;font-size:.9em;font-family:ui-monospace,Consolas,monospace}
+.note-preview table{border-collapse:collapse;margin:.7em 0}.note-preview td,.note-preview th{border:1px solid var(--border2);padding:6px 12px}
+.note-preview .task-done{color:var(--text3);text-decoration:line-through}
+.note-preview a{color:var(--accent2)}
+.editor-foot{display:flex;justify-content:space-between;color:var(--text3);font-size:12px;border-top:1px solid var(--border);padding-top:12px;margin-top:10px}
+
+/* modal modelos */
+.modal{position:fixed;inset:0;background:rgba(4,6,10,.7);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:20}
+.modal[hidden]{display:none}
+.modal-card{background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:24px;width:min(680px,92vw);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.template-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.template-card{text-align:left;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;transition:.14s;box-shadow:var(--shadow)}
+.template-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.template-card .t-icon{font-size:26px;margin-bottom:9px}
+.template-card h3{font-size:15.5px;margin-bottom:5px}
+.template-card p{color:var(--text2);font-size:13px;line-height:1.5}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--bg4);border:1px solid var(--border2);color:var(--text);padding:11px 20px;border-radius:99px;font-size:13.5px;z-index:30;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+
+@media(max-width:1180px){.save-state{display:none}.brand{min-width:auto}}
+@media(max-width:980px){
+ .layout{grid-template-columns:220px 1fr}
+ .editor{position:fixed;inset:70px 0 0 0;z-index:8;display:none;background:var(--bg)}
+ .editor.open{display:block}
+ .brand small{display:none}.theme-group button{padding:8px 8px}
+}
+
+/* ============================================================
+   TEMA PAPEL — identidade principal: caderno de verdade.
+   Papel quente, pauta azul, margem vermelha, capa verde,
+   espiral, costura e marcador de fita. Diferente dos irmãos
+   escuros índigo/ciano.
+   ============================================================ */
+[data-theme="papel"]{
+ --bg:#e6d7b8;--bg2:#fbf6ea;--bg3:#f3ead6;--bg4:#e9dcbf;--panel:rgba(251,246,234,.9);
+ --border:#d8c9a8;--border2:#bfa87e;--text:#3a2e20;--text2:#6b5a44;--text3:#97836a;
+ --accent:#2e6b4f;--accent2:#b3543f;--grad:linear-gradient(120deg,#2e6b4f,#5d8a4a);
+ --soft:rgba(46,107,79,.13);--glow1:rgba(212,169,78,.20);--glow2:rgba(179,84,63,.12);
+ --green:#2e7d52;--amber:#c98a1b;--pink:#c65b7c;--red:#c0392b;
+ --card:linear-gradient(180deg,#fffdf6,#f8f0dc);
+ --shadow:0 10px 24px rgba(101,74,38,.20);--topbar:rgba(251,246,234,.94);--radius:8px;
+ --ink:#2b3a67;--rule:rgba(90,130,190,.34);--margin:rgba(200,70,60,.55);
+ --hand:"Caveat","Segoe Print","Bradley Hand",cursive;
+}
+/* textura de papel/mesa: pontinhos e fibras sutis */
+[data-theme="papel"] body::before{background:
+ radial-gradient(900px 480px at 15% -10%,var(--glow1),transparent 62%),
+ radial-gradient(800px 440px at 95% -10%,var(--glow2),transparent 62%),
+ radial-gradient(rgba(120,90,50,.08) 1px,transparent 1.5px),
+ repeating-linear-gradient(0deg,rgba(120,90,50,.028) 0 1px,transparent 1px 6px);
+ background-size:auto,auto,22px 22px,auto}
+[data-theme="papel"] .topbar{border-bottom:2px dashed var(--border2)}
+[data-theme="papel"] .topbar::after{background:repeating-linear-gradient(90deg,var(--accent) 0 14px,transparent 14px 22px);opacity:.5;filter:none;height:2px}
+[data-theme="papel"] .brand strong{font-family:var(--hand);font-size:31px;font-weight:700;background:none;color:var(--accent);letter-spacing:0;line-height:1}
+[data-theme="papel"] .brand small{font-family:var(--hand);font-size:16px;color:var(--accent2)}
+[data-theme="papel"] .cd-icon{transform:rotate(-3deg);border:3px solid #fffdf6;border-radius:10px;box-shadow:0 8px 18px rgba(101,74,38,.35)}
+[data-theme="papel"] .btn-group{border-radius:10px;backdrop-filter:none}
+[data-theme="papel"] .btn-group .btn.primary{color:#fff8ea}
+[data-theme="papel"] .theme-group button.active{color:#fff8ea}
+[data-theme="papel"] .top-search{border-radius:10px;background:#fffdf6}
+[data-theme="papel"] select{background:#fffdf6;border-radius:8px}
+[data-theme="papel"] ::-webkit-scrollbar-thumb{background:var(--border2)}
+
+/* títulos manuscritos */
+[data-theme="papel"] .col-head h2{font-family:var(--hand);font-size:25px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--accent)}
+[data-theme="papel"] .notes-head h2{font-size:34px;color:var(--ink)}
+[data-theme="papel"] .side-section h3{font-family:var(--hand);font-size:21px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--accent2)}
+[data-theme="papel"] .modal-head h2{font-family:var(--hand);font-size:32px;color:var(--accent)}
+[data-theme="papel"] .editor-empty h2{font-family:var(--hand);font-size:36px;color:var(--accent)}
+
+/* costura entre cadernos e notas; espiral entre notas e editor */
+.stitch,.spiral{display:none}
+[data-theme="papel"] .stitch{display:block;position:absolute;top:10px;bottom:10px;left:271px;width:0;
+ border-left:2px dashed rgba(122,90,52,.55);z-index:4;pointer-events:none}
+[data-theme="papel"] .spiral{display:block;position:absolute;top:6px;bottom:6px;left:calc(272px + 356px - 13px);width:26px;z-index:6;pointer-events:none;
+ background-image:radial-gradient(circle at 50% 50%,#fbf6ea 0 4px,#8a7554 5px 6.5px,rgba(138,117,84,.25) 7.5px,transparent 8.5px);
+ background-size:26px 37px;background-repeat:repeat-y;background-position:center top;
+ filter:drop-shadow(1px 2px 1px rgba(101,74,38,.35))}
+
+/* cadernos como divisórias/etiquetas; tags como fita adesiva */
+[data-theme="papel"] .notebooks{background:linear-gradient(180deg,rgba(243,234,214,.95),rgba(233,220,191,.95));backdrop-filter:none}
+[data-theme="papel"] .nb-item{border-radius:4px 12px 12px 4px}
+[data-theme="papel"] .nb-item:hover{background:#fff8e6}
+[data-theme="papel"] .nb-item.active{background:#fff8e6;box-shadow:inset 4px 0 0 var(--c),0 4px 10px rgba(101,74,38,.18)}
+[data-theme="papel"] .nb-dot{border-radius:3px;transform:rotate(45deg);box-shadow:none}
+[data-theme="papel"] .nb-item .count{background:var(--bg4)}
+[data-theme="papel"] .tag-chip{border-radius:3px;border-style:dashed;transform:rotate(-1deg)}
+[data-theme="papel"] .tag-chip:nth-child(even){transform:rotate(1.2deg)}
+
+/* cartões como fichas pautadas, levemente tortas na mesa */
+[data-theme="papel"] .note-card{border-radius:4px;padding:15px 18px 14px 22px;transform:rotate(-.35deg);
+ background:repeating-linear-gradient(180deg,transparent 0 25px,rgba(90,130,190,.16) 25px 26px),var(--card)}
+[data-theme="papel"] .note-card:nth-child(even){transform:rotate(.35deg)}
+[data-theme="papel"] .note-card:hover{transform:rotate(0) translateY(-2px)}
+[data-theme="papel"] .note-card h3{font-family:var(--hand);font-size:23px;font-weight:700;color:var(--ink);line-height:1.15}
+[data-theme="papel"] .mini-tag{border-radius:3px;border:1px dashed color-mix(in srgb,var(--c) 55%,transparent)}
+
+/* folha aberta: papel pautado, margem vermelha, marcador de fita */
+[data-theme="papel"] .editor{padding:26px 44px 34px 40px}
+[data-theme="papel"] .editor-inner{position:relative;max-width:860px;background:
+ linear-gradient(90deg,transparent 0 52px,var(--margin) 52px 54px,transparent 54px),
+ repeating-linear-gradient(0deg,rgba(120,90,50,.03) 0 1px,transparent 1px 6px),
+ linear-gradient(180deg,#fffdf6,#fbf3df);
+ border:1px solid var(--border);border-radius:3px 12px 12px 3px;
+ box-shadow:0 22px 44px rgba(101,74,38,.28),inset 0 0 60px rgba(212,169,78,.10);
+ padding:26px 40px 30px 78px}
+[data-theme="papel"] .editor-empty{background:linear-gradient(180deg,#fffdf6,#fbf3df);border:1px solid var(--border);
+ border-radius:3px 12px 12px 3px;box-shadow:0 22px 44px rgba(101,74,38,.25);max-width:860px;margin:0 auto;padding:40px}
+.ribbon{display:none}
+[data-theme="papel"] .ribbon{display:block;position:absolute;top:58px;right:-13px;width:34px;height:132px;z-index:3;pointer-events:none;
+ background:linear-gradient(180deg,var(--ribbon,#b3543f),color-mix(in srgb,var(--ribbon,#b3543f) 72%,#000));
+ clip-path:polygon(0 0,100% 0,100% 100%,50% 87%,0 100%);
+ filter:drop-shadow(2px 4px 3px rgba(101,74,38,.4))}
+[data-theme="papel"] .note-title{font-family:var(--hand);font-size:46px;font-weight:700;color:var(--ink);letter-spacing:0;line-height:1.1}
+[data-theme="papel"] .meta-row{border-bottom:2px dashed var(--border2)}
+[data-theme="papel"] .note-tags{color:var(--accent2);font-weight:600}
+[data-theme="papel"] .note-body,[data-theme="papel"] .note-preview{
+ font-size:17px;line-height:32px;color:#33302a;
+ background-image:repeating-linear-gradient(180deg,transparent 0 31px,var(--rule) 31px 32px);
+ background-attachment:local}
+[data-theme="papel"] .note-body{padding-top:2px}
+[data-theme="papel"] .note-preview h1,[data-theme="papel"] .note-preview h2,[data-theme="papel"] .note-preview h3{
+ font-family:var(--hand);color:var(--ink);line-height:32px;margin:0}
+[data-theme="papel"] .note-preview h1{font-size:34px}[data-theme="papel"] .note-preview h2{font-size:29px}[data-theme="papel"] .note-preview h3{font-size:25px}
+[data-theme="papel"] .note-preview p,[data-theme="papel"] .note-preview ul,[data-theme="papel"] .note-preview ol{margin:0}
+[data-theme="papel"] .note-preview blockquote{border-left:3px solid var(--accent2);color:var(--text2)}
+[data-theme="papel"] .note-preview code{background:var(--bg4)}
+[data-theme="papel"] .editor-foot{border-top:2px dashed var(--border2)}
+[data-theme="papel"] .modal-card{background:linear-gradient(180deg,#fffdf6,#f8f0dc);border-radius:6px}
+[data-theme="papel"] .template-card{border-radius:5px;transform:rotate(-.4deg)}
+[data-theme="papel"] .template-card:nth-child(even){transform:rotate(.4deg)}
+[data-theme="papel"] .template-card:hover{transform:rotate(0) translateY(-2px)}
+[data-theme="papel"] .template-card h3{font-family:var(--hand);font-size:24px;color:var(--ink)}
+[data-theme="papel"] .toast{background:#3a2e20;color:#fbf6ea;border-color:#3a2e20}
+
+/* ---------- capa do caderno (abertura, tema Papel) ---------- */
+.cover{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+ background:radial-gradient(900px 560px at 50% 38%,rgba(212,169,78,.28),transparent 65%),rgba(58,42,24,.72);
+ backdrop-filter:blur(3px);cursor:pointer;transition:opacity .45s}
+.cover[hidden]{display:none}
+.cover.fading{opacity:0;pointer-events:none}
+.cover-book{position:relative;width:min(440px,86vw);aspect-ratio:3/4.05;perspective:1600px}
+.cover-pages{position:absolute;inset:6px -6px 6px 10px;border-radius:3px 12px 12px 3px;
+ background:linear-gradient(90deg,transparent 0 44px,rgba(200,70,60,.5) 44px 46px,transparent 46px),
+ repeating-linear-gradient(180deg,transparent 0 31px,rgba(90,130,190,.35) 31px 32px),
+ linear-gradient(180deg,#fffdf6,#fbf3df);
+ box-shadow:0 24px 50px rgba(30,20,8,.5);padding:64px 36px 30px 70px}
+.cover-pages-title{font-family:"Caveat","Segoe Print",cursive;font-size:44px;font-weight:700;color:#2b3a67;line-height:32px}
+.cover-pages-sub{font-family:"Caveat","Segoe Print",cursive;font-size:25px;color:#b3543f;line-height:32px}
+.cover-front{position:absolute;inset:0;transform-origin:left center;transform:rotateY(0deg);
+ transition:transform 1.05s cubic-bezier(.55,.06,.35,1);
+ border-radius:6px 16px 16px 6px;overflow:hidden;
+ background:radial-gradient(520px 340px at 78% 8%,rgba(255,255,255,.16),transparent 60%),
+ repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 5px),
+ linear-gradient(135deg,#35755a,#2e6b4f 45%,#224f3a);
+ box-shadow:inset 14px 0 26px rgba(0,0,0,.38),inset -3px 0 8px rgba(255,255,255,.14),0 28px 56px rgba(30,20,8,.55);
+ backface-visibility:hidden}
+.cover.open .cover-front{transform:rotateY(-163deg)}
+.cover-elastic{position:absolute;top:0;bottom:0;right:34px;width:9px;background:linear-gradient(90deg,#8c3b2c,#b3543f,#8c3b2c);box-shadow:0 0 8px rgba(0,0,0,.4)}
+.cover-label{position:absolute;left:50%;top:16%;transform:translateX(-50%) rotate(-1.2deg);width:76%;
+ background:linear-gradient(90deg,transparent 0 30px,rgba(200,70,60,.5) 30px 32px,transparent 32px),
+ repeating-linear-gradient(180deg,transparent 0 29px,rgba(90,130,190,.32) 29px 30px),#fffdf6;
+ border:1px solid #d8c9a8;border-radius:4px;padding:20px 22px 16px 46px;
+ box-shadow:0 10px 22px rgba(30,20,8,.35);color:#3a2e20}
+.cover-label-kicker{font-family:"Caveat","Segoe Print",cursive;font-size:21px;color:#b3543f;line-height:30px}
+.cover-label-title{font-family:"Caveat","Segoe Print",cursive;font-size:43px;font-weight:700;color:#2b3a67;line-height:30px;margin:8px 0 16px}
+.cover-label-line{font-family:"Caveat","Segoe Print",cursive;font-size:24px;line-height:30px;color:#3a2e20}
+.cover-label-line span{color:#97836a}
+.cover-hint{font-family:"Caveat","Segoe Print",cursive;font-size:25px;color:#f3ead6}
+@media(prefers-reduced-motion:reduce){.cover-front{transition:none}.cover{transition:none}}
+@media(max-width:980px){[data-theme="papel"] .stitch,[data-theme="papel"] .spiral{display:none}
+ [data-theme="papel"] .editor{padding:18px 14px}
+ [data-theme="papel"] .editor-inner{padding:20px 22px 24px 62px}}
+
+/* ---------- tela de bloqueio (PIN/digital) ---------- */
+.lock-screen{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+ background:rgba(20,16,10,.72);backdrop-filter:blur(6px)}
+.lock-screen[hidden]{display:none}
+.lock-card{background:var(--panel,#fffdf6);color:var(--text,#3a2e20);border-radius:18px;padding:34px 38px;
+ text-align:center;box-shadow:0 28px 60px rgba(0,0,0,.45);width:min(360px,90vw)}
+.lock-card h2{margin:14px 0 6px}.lock-card p{opacity:.75;margin:0 0 18px}
+.lock-card input{width:100%;box-sizing:border-box;font-size:22px;text-align:center;letter-spacing:6px;
+ padding:12px;border-radius:12px;border:1px solid rgba(0,0,0,.25);margin-bottom:16px}
+.lock-btns{justify-content:center}

@@ -1,0 +1,452 @@
+"use strict";
+/* Caderno Digital — web primeiro, leve.
+   Mesma base serve depois para Tauri (Windows) e Capacitor (Android).
+   Dados só neste aparelho (IndexedDB, com reserva em localStorage).
+   Login/sincronização (Firebase) entram depois, com ok do dono. */
+
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const hoje = () => new Date().toISOString().slice(0, 10);
+
+/* ---------- estrutura planejada (DeepSeek/UpNote) ---------- */
+const NOTEBOOKS_PADRAO = [
+  { id: "inbox",    nome: "Caixa de Entrada",   icone: "📥" },
+  { id: "diario",   nome: "Diário",             icone: "📅", filhos: [
+      { id: "diario-2026", nome: "2026" }, { id: "diario-2027", nome: "2027" } ] },
+  { id: "projetos", nome: "Projetos",           icone: "🗂️", filhos: [
+      { id: "projeto-a", nome: "Projeto A" }, { id: "projeto-b", nome: "Projeto B" } ] },
+  { id: "estudos",  nome: "Estudos e Leituras", icone: "📚", filhos: [
+      { id: "leitura", nome: "Notas de Leitura" }, { id: "cursos", nome: "Cursos" } ] },
+  { id: "ideias",   nome: "Ideias",             icone: "💡" },
+  { id: "arquivo",  nome: "Arquivo",            icone: "🗄️" },
+];
+/* cor própria de cada caderno/tag (visual; não mexe nos dados) */
+const CORES_CADERNO = {
+  todas:"#38bdf8", favoritas:"#fbbf24", lixeira:"#fb7185", inbox:"#38bdf8",
+  diario:"#7c5cff", "diario-2026":"#8b6cff", "diario-2027":"#a78bfa",
+  projetos:"#3ddc97", "projeto-a":"#34d399", "projeto-b":"#2dd4bf",
+  estudos:"#ffb84d", leitura:"#fb923c", cursos:"#facc15",
+  ideias:"#ff6b9d", arquivo:"#94a3b8",
+};
+const PALETA = ["#7c5cff","#38bdf8","#3ddc97","#ffb84d","#ff6b9d","#2dd4bf","#f472b6","#a3e635"];
+const corDe = chave => {
+  if (CORES_CADERNO[chave]) return CORES_CADERNO[chave];
+  let h = 0; for (const ch of String(chave)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return PALETA[h % PALETA.length];
+};
+
+const ESPECIAIS = [
+  { id: "todas",     nome: "Todas as notas", icone: "📒" },
+  { id: "favoritas", nome: "Favoritas",      icone: "⭐" },
+  { id: "lixeira",   nome: "Lixeira",        icone: "🗑️" },
+];
+
+const MODELOS = [
+  { id: "diaria", icone: "📅", nome: "Nota Diária", desc: "Tarefas de hoje, notas rápidas e reflexão do dia.",
+    caderno: "diario-2026", tags: "#diario #status/em-andamento",
+    titulo: () => `${hoje()} — Registro Diário`,
+    corpo: () => `## ✅ Tarefas de Hoje\n- [ ] \n- [ ] \n- [ ] \n\n## 📝 Notas Rápidas\n\n\n## 💡 Reflexão do Dia\n\n\n## 🔗 Notas Relacionadas\n- [[]]\n` },
+  { id: "reuniao", icone: "🗣️", nome: "Ata de Reunião", desc: "Pauta, discussão, decisões e itens de ação.",
+    caderno: "projetos", tags: "#tipo/reunião",
+    titulo: () => `${hoje()} — Reunião: [Tema]`,
+    corpo: () => `**Participantes:** \n**Horário:** \n\n## 📋 Pauta\n1. \n2. \n\n## 🗣️ Discussão\n\n\n## ✅ Decisões\n- [ ] \n\n## 📌 Itens de Ação\n| Item | Responsável | Prazo |\n|------|-------------|-------|\n|      |             |       |\n` },
+  { id: "leitura", icone: "📖", nome: "Nota de Leitura", desc: "Resumo, pontos-chave, citações e conexões do livro.",
+    caderno: "leitura", tags: "#tipo/referência",
+    titulo: () => `《Título》`,
+    corpo: () => `**Autor:** \n**Status:** Lendo / Concluído\n\n## 📖 Resumo em Uma Frase\n\n\n## 💡 Pontos-Chave\n1. \n2. \n\n## ✍️ Citações\n> \n\n## 🔗 Conexões\n- [[]]\n` },
+  { id: "ideia", icone: "💡", nome: "Ideia Rápida", desc: "A ideia, por que é interessante e o próximo passo.",
+    caderno: "ideias", tags: "#tipo/ideia #ideia",
+    titulo: () => `💡 Ideia: [Título]`,
+    corpo: () => `**Data:** ${hoje()}\n**Tag:** #ideia\n\n## A ideia\n\n\n## Por que é interessante\n\n\n## Próximo passo\n- [ ] \n` },
+];
+
+function notasIniciais() {
+  const agora = Date.now();
+  const mk = (titulo, caderno, tags, corpo, dias, extra = {}) => ({
+    id: uid() + dias, titulo, caderno, tags, corpo,
+    favorita: false, fixada: false, lixeira: false,
+    criadaEm: agora - dias * 864e5, atualizadaEm: agora - dias * 864e5, ...extra,
+  });
+  return [
+    mk("2026-12-30 — Registro Diário", "diario-2026", "#diario #status/em-andamento",
+      "## ✅ Tarefas de Hoje\n- [x] Revisar estrutura\n- [ ] Escrever boas-vindas\n- [ ] Organizar Caixa de Entrada\n\n## 📝 Notas Rápidas\nEstrutura definida. Próximo passo: conectar a sincronização quando estiver pronto.\n\n## 💡 Reflexão do Dia\nO caderno está mais limpo.\n\n## 🔗 Notas Relacionadas\n- [[Visão Geral — Projeto A]]\n- [[Ideia: Sistema de Tags]]\n", 0, { fixada: true }),
+    mk("2026-12-29 — Registro Diário", "diario-2026", "#diario",
+      "## ✅ Tarefas de Hoje\n- [x] Organizar a Caixa de Entrada\n- [x] Revisar as tags do projeto\n\n## 📝 Notas Rápidas\nTags em três eixos: prioridade, status e tipo.\n", 1),
+    mk("Ata de Reunião — Projeto A", "projeto-a", "#tipo/reunião #prioridade/alta",
+      "**Participantes:** \n**Horário:** \n\n## 📋 Pauta\n1. Prazos do trimestre\n2. Responsáveis pelas entregas\n\n## ✅ Decisões\n- [x] Definimos prazo e responsáveis pelas entregas do trimestre.\n", 2),
+    mk("Visão Geral — Projeto A", "projeto-a", "#status/em-andamento",
+      "## Objetivo\n\n\n## Próximos passos\n- [ ] \n", 2, { favorita: true }),
+    mk("《Livro 1》", "leitura", "#tipo/referência",
+      "**Autor:** \n**Status:** Lendo\n\n## 📖 Resumo em Uma Frase\nResumo em uma frase e pontos-chave da leitura.\n\n## 💡 Pontos-Chave\n1. \n2. \n", 3),
+    mk("💡 Ideia: Sistema de Tags", "ideias", "#tipo/ideia",
+      "## A ideia\nPrioridade / status / tipo — três eixos de organização.\n\n## Por que é interessante\nAcha qualquer nota por qualquer eixo.\n\n## Próximo passo\n- [ ] Testar por uma semana\n", 3),
+    mk("Ideia solta", "inbox", "#prioridade/média", "Anotar antes de esquecer. Depois vai para o caderno certo.\n", 4),
+  ];
+}
+
+/* ---------- armazenamento: IndexedDB + reserva localStorage ---------- */
+const DB_NOME = "caderno-digital", STORE = "estado";
+function idbAbrir() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(DB_NOME, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(STORE);
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+async function guardar(estado) {
+  try {
+    const db = await idbAbrir();
+    await new Promise((res, rej) => {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).put(JSON.stringify(estado), "v1");
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+    });
+  } catch { localStorage.setItem("caderno-digital-v1", JSON.stringify(estado)); }
+}
+async function carregar() {
+  try {
+    const db = await idbAbrir();
+    const txt = await new Promise((res, rej) => {
+      const req = db.transaction(STORE).objectStore(STORE).get("v1");
+      req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error);
+    });
+    if (txt) return JSON.parse(txt);
+  } catch { /* cai para a reserva */ }
+  const txt = localStorage.getItem("caderno-digital-v1");
+  return txt ? JSON.parse(txt) : null;
+}
+
+/* ---------- estado ---------- */
+let estado = { cadernos: NOTEBOOKS_PADRAO, notas: [] };
+let vista = "diario";           // id de caderno, especial ou "tag:#..."
+let notaAbertaId = null;
+let busca = "";
+let previa = false;
+let salvarTimer = null;
+
+const todosCadernos = () => estado.cadernos.flatMap(c => [c, ...(c.filhos || [])]);
+const nomeCaderno = id => (todosCadernos().find(c => c.id === id) || {}).nome || id;
+const notaAberta = () => estado.notas.find(n => n.id === notaAbertaId) || null;
+
+function persistir() {
+  $("#saveState").textContent = "Salvando…";
+  clearTimeout(salvarTimer);
+  salvarTimer = setTimeout(async () => {
+    await guardar(estado);
+    $("#saveState").textContent = "Salvo neste aparelho ✓";
+  }, 350);
+}
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(t._timer); t._timer = setTimeout(() => t.hidden = true, 2600);
+}
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const tagsDe = n => (n.tags || "").split(/\s+/).filter(t => t.startsWith("#"));
+
+/* ---------- contagens e filtros ---------- */
+function idsDoCaderno(id) {
+  const c = estado.cadernos.find(x => x.id === id);
+  return c ? [c.id, ...(c.filhos || []).map(f => f.id)] : [id];
+}
+function notasDaVista() {
+  let lista = estado.notas.slice();
+  if (busca && vista !== "lixeira") lista = lista.filter(n => !n.lixeira); // busca é global
+  else if (vista === "lixeira") lista = lista.filter(n => n.lixeira);
+  else {
+    lista = lista.filter(n => !n.lixeira);
+    if (vista === "favoritas") lista = lista.filter(n => n.favorita);
+    else if (vista.startsWith("tag:")) lista = lista.filter(n => tagsDe(n).includes(vista.slice(4)));
+    else if (vista !== "todas") { const ids = idsDoCaderno(vista); lista = lista.filter(n => ids.includes(n.caderno)); }
+  }
+  if (busca) {
+    const q = busca.toLowerCase();
+    lista = lista.filter(n => (n.titulo + " " + n.corpo + " " + n.tags + " " + nomeCaderno(n.caderno)).toLowerCase().includes(q));
+  }
+  const ordem = $("#sortSelect").value;
+  lista.sort((a, b) =>
+    (b.fixada - a.fixada) ||
+    (ordem === "az" ? a.titulo.localeCompare(b.titulo, "pt-BR")
+     : ordem === "old" ? a.atualizadaEm - b.atualizadaEm
+     : b.atualizadaEm - a.atualizadaEm));
+  return lista;
+}
+function contagem(id) {
+  if (id === "todas") return estado.notas.filter(n => !n.lixeira).length;
+  if (id === "favoritas") return estado.notas.filter(n => !n.lixeira && n.favorita).length;
+  if (id === "lixeira") return estado.notas.filter(n => n.lixeira).length;
+  const ids = idsDoCaderno(id);
+  return estado.notas.filter(n => !n.lixeira && ids.includes(n.caderno)).length;
+}
+
+/* ---------- desenho: cadernos e tags ---------- */
+function desenharCadernos() {
+  const nav = $("#notebookTree");
+  const item = (c, filho = false) =>
+    `<button class="nb-item ${filho ? "child" : ""} ${vista === c.id ? "active" : ""}" data-vista="${c.id}" style="--c:${corDe(c.id)}">
+       <span class="nb-dot"></span><span>${filho ? "" : (c.icone || "📓") + " "}${esc(c.nome)}</span>
+       <span class="count">${contagem(c.id)}</span></button>`;
+  nav.innerHTML =
+    ESPECIAIS.slice(0, 2).map(c => item(c)).join("") +
+    `<div class="nb-sep"></div>` +
+    estado.cadernos.map(c => item(c) + (c.filhos || []).map(f => item(f, true)).join("")).join("") +
+    `<div class="nb-sep"></div>` + item(ESPECIAIS[2]);
+  nav.querySelectorAll("[data-vista]").forEach(b => b.onclick = () => { vista = b.dataset.vista; desenharTudo(); });
+
+  const tags = {};
+  estado.notas.filter(n => !n.lixeira).forEach(n => tagsDe(n).forEach(t => tags[t] = (tags[t] || 0) + 1));
+  $("#tagList").innerHTML = Object.entries(tags).sort((a, b) => b[1] - a[1])
+    .map(([t, q]) => `<button class="tag-chip ${vista === "tag:" + t ? "active" : ""}" data-tag="${esc(t)}" style="--c:${corDe(t)}">${esc(t)}<span class="count">${q}</span></button>`).join("")
+    || `<span style="color:var(--text3);font-size:12.5px">Sem tags ainda</span>`;
+  $("#tagList").querySelectorAll("[data-tag]").forEach(b => b.onclick = () => { vista = "tag:" + b.dataset.tag; desenharTudo(); });
+}
+
+/* ---------- desenho: lista de notas ---------- */
+function tituloVista() {
+  if (vista.startsWith("tag:")) return vista.slice(4);
+  const esp = ESPECIAIS.find(c => c.id === vista);
+  return esp ? esp.nome : nomeCaderno(vista);
+}
+function desenharLista() {
+  const lista = notasDaVista();
+  $("#listTitle").textContent = busca ? `Busca: “${busca}”` : tituloVista();
+  $("#listCount").textContent = `${lista.length} nota${lista.length === 1 ? "" : "s"}`;
+  $("#emptyList").hidden = lista.length > 0;
+  $("#noteList").innerHTML = lista.map(n => `
+    <button class="note-card ${n.id === notaAbertaId ? "active" : ""}" data-nota="${n.id}">
+      <h3>${n.fixada ? "📌" : ""}${esc(n.titulo || "Sem título")}${n.favorita ? '<span class="fav">★</span>' : ""}</h3>
+      <p>${esc(n.corpo.replace(/[#>*`\-|\[\]]/g, " ").replace(/\s+/g, " ").trim().slice(0, 140)) || "Nota vazia"}</p>
+      <div class="card-meta">
+        ${tagsDe(n).slice(0, 3).map(t => `<span class="mini-tag" style="--c:${corDe(t)}">${esc(t)}</span>`).join("")}
+        <span class="card-date">${new Date(n.atualizadaEm).toLocaleDateString("pt-BR")}</span>
+      </div>
+    </button>`).join("");
+  $("#noteList").querySelectorAll("[data-nota]").forEach(b => b.onclick = () => abrirNota(b.dataset.nota));
+}
+
+/* ---------- editor ---------- */
+function desenharEditor() {
+  const n = notaAberta();
+  $("#editorEmpty").hidden = !!n;
+  $("#editorMain").hidden = !n;
+  $("#editorCol").classList.toggle("open", !!n);
+  if (!n) return;
+  if (document.activeElement !== $("#noteTitle")) $("#noteTitle").value = n.titulo;
+  if (document.activeElement !== $("#noteTags")) $("#noteTags").value = n.tags;
+  if (document.activeElement !== $("#noteBody")) $("#noteBody").value = n.corpo;
+  $("#noteNotebook").innerHTML = todosCadernos()
+    .map(c => `<option value="${c.id}" ${c.id === n.caderno ? "selected" : ""}>${esc(c.nome)}</option>`).join("");
+  $("#btnFav").textContent = n.favorita ? "★" : "☆";
+  $("#btnFav").classList.toggle("active", n.favorita);
+  $("#btnPin").classList.toggle("active", n.fixada);
+  $("#trashBanner").hidden = !n.lixeira;
+  $("#btnTrash").style.display = n.lixeira ? "none" : "";
+  $("#noteMeta").textContent = nomeCaderno(n.caderno);
+  /* marcador de fita na cor do caderno da nota (tema Papel) */
+  $("#editorMain").style.setProperty("--ribbon", corDe(n.caderno));
+  $("#wordCount").textContent = `${(n.corpo.trim().match(/\S+/g) || []).length} palavras`;
+  $("#updatedAt").textContent = "Editada em " + new Date(n.atualizadaEm).toLocaleString("pt-BR");
+  $("#noteBody").hidden = previa;
+  $("#notePreview").hidden = !previa;
+  $("#btnPreview").textContent = previa ? "Editar" : "Prévia";
+  if (previa) $("#notePreview").innerHTML = markdown(n.corpo);
+}
+function desenharTudo() { desenharCadernos(); desenharLista(); desenharEditor(); }
+
+function abrirNota(id) { notaAbertaId = id; previa = false; desenharLista(); desenharEditor(); }
+function tocar(n) { n.atualizadaEm = Date.now(); persistir(); }
+
+function criarNota({ titulo = "Nova nota", corpo = "", caderno, tags = "" } = {}) {
+  const destino = caderno || (todosCadernos().some(c => c.id === vista) ? vista : "inbox");
+  const n = { id: uid(), titulo, corpo, caderno: destino, tags,
+              favorita: false, fixada: false, lixeira: false,
+              criadaEm: Date.now(), atualizadaEm: Date.now() };
+  estado.notas.unshift(n);
+  if (vista === "lixeira" || vista === "favoritas" || vista.startsWith("tag:")) vista = destino;
+  notaAbertaId = n.id; previa = false;
+  persistir(); desenharTudo();
+  $("#noteTitle").focus(); $("#noteTitle").select();
+  return n;
+}
+
+/* ---------- markdown simples (prévia) ---------- */
+function markdown(txt) {
+  const linhas = esc(txt).split("\n"); let html = "", emLista = false, emTabela = false;
+  const inline = s => s
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.+?)\*/g, "<em>$1</em>")
+    .replace(/`(.+?)`/g, "<code>$1</code>")
+    .replace(/\[\[(.+?)\]\]/g, '<a href="#">[[$1]]</a>');
+  for (const l of linhas) {
+    const tarefa = l.match(/^\s*- \[( |x)\] (.*)/i);
+    if (tarefa) {
+      if (!emLista) { html += "<ul>"; emLista = true; }
+      const feita = tarefa[1].toLowerCase() === "x";
+      html += `<li class="${feita ? "task-done" : ""}">${feita ? "☑" : "☐"} ${inline(tarefa[2])}</li>`; continue;
+    }
+    if (/^\s*\|.*\|\s*$/.test(l)) {
+      if (/^\s*\|[\s\-|]+\|\s*$/.test(l)) continue;
+      if (!emTabela) { html += "<table>"; emTabela = true; }
+      html += "<tr>" + l.trim().slice(1, -1).split("|").map(c => `<td>${inline(c.trim())}</td>`).join("") + "</tr>"; continue;
+    }
+    if (emTabela) { html += "</table>"; emTabela = false; }
+    const item = l.match(/^\s*[-*] (.*)/), num = l.match(/^\s*\d+\. (.*)/);
+    if (item || num) {
+      if (!emLista) { html += "<ul>"; emLista = true; }
+      html += `<li>${inline((item || num)[1])}</li>`; continue;
+    }
+    if (emLista) { html += "</ul>"; emLista = false; }
+    if (/^### /.test(l)) html += `<h3>${inline(l.slice(4))}</h3>`;
+    else if (/^## /.test(l)) html += `<h2>${inline(l.slice(3))}</h2>`;
+    else if (/^# /.test(l)) html += `<h1>${inline(l.slice(2))}</h1>`;
+    else if (/^&gt; /.test(l)) html += `<blockquote>${inline(l.slice(5))}</blockquote>`;
+    else if (l.trim()) html += `<p>${inline(l)}</p>`;
+  }
+  if (emLista) html += "</ul>";
+  if (emTabela) html += "</table>";
+  return html || "<p style='color:var(--text3)'>Nota vazia.</p>";
+}
+
+/* ---------- temas (escolha guardada neste aparelho) ---------- */
+const COR_TEMA = { papel: "#2e6b4f", indigo: "#0b0d12", claro: "#eef1f8", preto: "#000000" };
+function aplicarTema(tema, mostrarCapa = false) {
+  document.documentElement.dataset.theme = tema;
+  localStorage.setItem("caderno-digital-tema", tema);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta && COR_TEMA[tema]) meta.content = COR_TEMA[tema];
+  document.querySelectorAll("[data-tema]").forEach(b =>
+    b.classList.toggle("active", b.dataset.tema === tema));
+  if (mostrarCapa && tema === "papel") abrirCapa();
+}
+/* capa do caderno (tema Papel): vira sozinha, clique pula, nunca trava */
+let capaTimers = [];
+function abrirCapa() {
+  const capa = $("#cover");
+  if (!capa) return;
+  capaTimers.forEach(clearTimeout); capaTimers = [];
+  capa.hidden = false;
+  capa.classList.remove("open", "fading");
+  const semMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const virar = () => capa.classList.add("open");
+  const sumir = () => {
+    capa.classList.add("fading");
+    capaTimers.push(setTimeout(() => { capa.hidden = true; capa.classList.remove("open", "fading"); }, semMovimento ? 0 : 480));
+  };
+  capa.onclick = () => { virar(); capaTimers.forEach(clearTimeout); capaTimers.push(setTimeout(sumir, semMovimento ? 60 : 520)); };
+  capaTimers.push(setTimeout(virar, semMovimento ? 60 : 1000));
+  capaTimers.push(setTimeout(sumir, semMovimento ? 220 : 2150));
+}
+
+/* ---------- eventos ---------- */
+function ligarEventos() {
+  aplicarTema(document.documentElement.dataset.theme || "papel", true);
+  document.querySelectorAll("[data-tema]").forEach(b =>
+    b.onclick = () => aplicarTema(b.dataset.tema, b.dataset.tema === "papel" &&
+      document.documentElement.dataset.theme !== "papel"));
+  $("#btnNew").onclick = () => criarNota();
+  $("#btnEmptyNew").onclick = () => criarNota();
+  $("#btnEmptyNew2").onclick = () => criarNota();
+  const abrirModelos = () => $("#templatesModal").hidden = false;
+  $("#btnTemplates").onclick = abrirModelos;
+  $("#btnEmptyTemplates").onclick = abrirModelos;
+  $("#templatesModal").addEventListener("click", e => {
+    if (e.target.id === "templatesModal" || e.target.hasAttribute("data-close")) $("#templatesModal").hidden = true;
+  });
+  $("#templateGrid").innerHTML = MODELOS.map(m => `
+    <button class="template-card" data-modelo="${m.id}">
+      <div class="t-icon">${m.icone}</div><h3>${m.nome}</h3><p>${m.desc}</p>
+    </button>`).join("");
+  $("#templateGrid").querySelectorAll("[data-modelo]").forEach(b => b.onclick = () => {
+    const m = MODELOS.find(x => x.id === b.dataset.modelo);
+    $("#templatesModal").hidden = true;
+    criarNota({ titulo: m.titulo(), corpo: m.corpo(), caderno: m.caderno, tags: m.tags });
+    toast(`Nota criada pelo modelo ${m.nome}`);
+  });
+
+  $("#globalSearch").addEventListener("input", e => { busca = e.target.value.trim(); desenharLista(); });
+  $("#sortSelect").onchange = desenharLista;
+  document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("#globalSearch").focus(); }
+    if (e.key === "Escape") $("#templatesModal").hidden = true;
+  });
+
+  const editar = campo => e => {
+    const n = notaAberta(); if (!n) return;
+    n[campo] = e.target.value; tocar(n);
+    desenharCadernos(); desenharLista();
+    $("#wordCount").textContent = `${(n.corpo.trim().match(/\S+/g) || []).length} palavras`;
+    $("#updatedAt").textContent = "Editada em " + new Date(n.atualizadaEm).toLocaleString("pt-BR");
+  };
+  $("#noteTitle").addEventListener("input", editar("titulo"));
+  $("#noteTags").addEventListener("input", editar("tags"));
+  $("#noteBody").addEventListener("input", editar("corpo"));
+  $("#noteNotebook").onchange = e => {
+    const n = notaAberta(); if (!n) return;
+    n.caderno = e.target.value; tocar(n); desenharTudo();
+    toast(`Movida para ${nomeCaderno(n.caderno)}`);
+  };
+  $("#btnFav").onclick = () => { const n = notaAberta(); if (n) { n.favorita = !n.favorita; tocar(n); desenharTudo(); } };
+  $("#btnPin").onclick = () => { const n = notaAberta(); if (n) { n.fixada = !n.fixada; tocar(n); desenharTudo(); } };
+  $("#btnPreview").onclick = () => { previa = !previa; desenharEditor(); };
+  $("#btnDuplicate").onclick = () => {
+    const n = notaAberta(); if (!n) return;
+    criarNota({ titulo: n.titulo + " (cópia)", corpo: n.corpo, caderno: n.caderno, tags: n.tags });
+    toast("Nota duplicada");
+  };
+  $("#btnTrash").onclick = () => {
+    const n = notaAberta(); if (!n) return;
+    n.lixeira = true; tocar(n); desenharTudo(); toast("Movida para a lixeira");
+  };
+  $("#btnRestore").onclick = () => {
+    const n = notaAberta(); if (!n) return;
+    n.lixeira = false; tocar(n); vista = n.caderno; desenharTudo(); toast("Nota restaurada");
+  };
+  $("#btnDeleteForever").onclick = () => {
+    const n = notaAberta(); if (!n) return;
+    if (!confirm(`Excluir definitivamente “${n.titulo}”? Não dá para desfazer.`)) return;
+    estado.notas = estado.notas.filter(x => x.id !== n.id);
+    notaAbertaId = null; persistir(); desenharTudo(); toast("Nota excluída");
+  };
+  $("#btnNewNotebook").onclick = () => {
+    const nome = prompt("Nome do novo caderno:");
+    if (!nome || !nome.trim()) return;
+    const c = { id: "nb-" + uid(), nome: nome.trim(), icone: "📓" };
+    estado.cadernos.push(c); vista = c.id; persistir(); desenharTudo();
+    toast(`Caderno “${c.nome}” criado`);
+  };
+  $("#btnBackup").onclick = () => {
+    const blob = new Blob([JSON.stringify(estado, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `caderno-digital-backup-${hoje()}.json`;
+    a.click(); URL.revokeObjectURL(a.href);
+    toast("Backup baixado");
+  };
+  $("#restoreFile").addEventListener("change", async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const dados = JSON.parse(await f.text());
+      if (!Array.isArray(dados.notas) || !Array.isArray(dados.cadernos)) throw new Error("formato");
+      estado = dados; notaAbertaId = null; vista = "todas";
+      persistir(); desenharTudo(); toast("Backup restaurado");
+    } catch { toast("Arquivo de backup inválido"); }
+    e.target.value = "";
+  });
+}
+
+/* ponte para a sincronização (sync.js) */
+window.CadernoApp = {
+  obterEstado: () => JSON.parse(JSON.stringify(estado)),
+  aplicarEstado: novo => { estado = novo; notaAbertaId = null; persistir(); desenharTudo(); },
+};
+
+/* ---------- início ---------- */
+(async () => {
+  const salvo = await carregar();
+  if (salvo && Array.isArray(salvo.notas)) estado = salvo;
+  else { estado = { cadernos: NOTEBOOKS_PADRAO, notas: notasIniciais() }; await guardar(estado); }
+  const primeira = notasDaVista()[0];
+  notaAbertaId = primeira ? primeira.id : null;
+  ligarEventos();
+  desenharTudo();
+})();

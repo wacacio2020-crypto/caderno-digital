@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caderno Digital</title>
+<meta name="theme-color" content="#2e6b4f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>document.documentElement.dataset.theme=localStorage.getItem("caderno-digital-tema")||"papel"</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img class="cd-icon" src="icon.png" alt="Ícone do Caderno Digital">
+    <div><strong>Caderno Digital</strong><small>organizado, leve e seu</small></div>
+  </div>
+  <div class="top-search">
+    <span>⌕</span><input id="globalSearch" type="search" placeholder="Buscar notas, tags, cadernos…  (Ctrl+K)">
+  </div>
+  <div class="top-actions">
+    <span id="saveState" class="save-state">Salvo neste aparelho</span>
+    <div class="btn-group theme-group" role="group" aria-label="Tema">
+      <button data-tema="papel" title="Tema Papel — caderno de verdade">Papel</button>
+      <button data-tema="indigo" title="Tema escuro índigo/ciano">Índigo</button>
+      <button data-tema="claro" title="Tema claro">Claro</button>
+      <button data-tema="preto" title="Tema preto premium">Preto</button>
+    </div>
+    <div class="btn-group">
+      <button id="btnTemplates" class="btn ghost">Modelos</button>
+      <button id="btnNew" class="btn primary">＋ Nova nota</button>
+    </div>
+  </div>
+</header>
+
+<!-- Capa do caderno (tema Papel): vira sozinha ao abrir, clique pula -->
+<div id="cover" class="cover" hidden role="button" aria-label="Abrir o caderno" title="Clique para abrir">
+  <div class="cover-book">
+    <div class="cover-pages">
+      <p class="cover-pages-title">Caderno Digital</p>
+      <p class="cover-pages-sub">suas notas, do seu jeito</p>
+    </div>
+    <div class="cover-front">
+      <div class="cover-label">
+        <p class="cover-label-kicker">meu caderno</p>
+        <p class="cover-label-title">Caderno Digital</p>
+        <p class="cover-label-line"><span>Nome:</span> Weverton</p>
+        <p class="cover-label-line"><span>Matéria:</span> ideias, diário e projetos</p>
+      </div>
+      <div class="cover-elastic"></div>
+    </div>
+  </div>
+  <p class="cover-hint">abrindo seu caderno…</p>
+</div>
+
+<main class="layout">
+  <div class="stitch" aria-hidden="true"></div>
+  <div class="spiral" aria-hidden="true"></div>
+  <!-- Coluna 1: cadernos -->
+  <aside class="col notebooks">
+    <div class="col-head"><h2>Cadernos</h2><button id="btnNewNotebook" class="icon-btn" title="Novo caderno">＋</button></div>
+    <nav id="notebookTree"></nav>
+    <div class="side-section">
+      <h3>Tags</h3>
+      <div id="tagList"></div>
+    </div>
+    <div class="side-foot">
+      <div class="btn-group">
+        <button id="btnPin" class="btn ghost small" title="Bloqueio por PIN e digital">🔒 PIN / digital</button>
+        <button id="btnSync" class="btn ghost small" title="Conta Google e sincronização">☁ Sincronizar</button>
+      </div>
+      <div class="btn-group">
+        <button id="btnBackup" class="btn ghost small">⬇ Backup (JSON)</button>
+        <label class="btn ghost small file-label">⬆ Restaurar<input id="restoreFile" type="file" accept="application/json" hidden></label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Coluna 2: notas -->
+  <section class="col notes">
+    <div class="col-head notes-head">
+      <div><h2 id="listTitle">Diário</h2><small id="listCount"></small></div>
+      <select id="sortSelect" title="Ordenar">
+        <option value="recent">Mais recentes</option>
+        <option value="old">Mais antigas</option>
+        <option value="az">A–Z</option>
+      </select>
+    </div>
+    <div id="noteList" class="note-list"></div>
+    <div id="emptyList" class="empty" hidden>
+      <div class="empty-icon">📭</div><p>Nenhuma nota aqui ainda.</p>
+      <button class="btn primary" id="btnEmptyNew">Criar nota</button>
+    </div>
+  </section>
+
+  <!-- Coluna 3: nota aberta -->
+  <section class="col editor" id="editorCol">
+    <div id="editorEmpty" class="editor-empty">
+      <img class="cd-icon big" src="icon.png" alt="Ícone do Caderno Digital">
+      <h2>Escolha uma nota</h2>
+      <p>Ou crie uma nova — do zero ou a partir de um modelo.</p>
+      <div class="row btn-group"><button class="btn primary" id="btnEmptyNew2">＋ Nova nota</button>
+      <button class="btn ghost" id="btnEmptyTemplates">Ver modelos</button></div>
+    </div>
+    <div id="editorMain" class="editor-inner" hidden>
+      <div class="ribbon" aria-hidden="true"></div>
+      <div class="editor-toolbar">
+        <select id="noteNotebook" title="Caderno da nota"></select>
+        <div class="spacer"></div>
+        <div class="btn-group">
+          <button id="btnPin" class="icon-btn" title="Fixar">📌</button>
+          <button id="btnFav" class="icon-btn" title="Favoritar">☆</button>
+          <button id="btnPreview" class="btn ghost small">Prévia</button>
+          <button id="btnDuplicate" class="icon-btn" title="Duplicar">⧉</button>
+          <button id="btnTrash" class="icon-btn danger" title="Mover para a lixeira">🗑</button>
+        </div>
+      </div>
+      <div id="trashBanner" class="trash-banner" hidden>
+        <span>Esta nota está na lixeira.</span>
+        <div class="btn-group">
+          <button id="btnRestore" class="btn small primary">Restaurar</button>
+          <button id="btnDeleteForever" class="btn small danger-btn">Excluir definitivamente</button>
+        </div>
+      </div>
+      <input id="noteTitle" class="note-title" placeholder="Título da nota">
+      <div class="meta-row">
+        <input id="noteTags" class="note-tags" placeholder="#tags separadas por espaço">
+        <span id="noteMeta" class="note-meta"></span>
+      </div>
+      <textarea id="noteBody" class="note-body" placeholder="Escreva aqui… Markdown é bem-vindo: ## título, - [ ] tarefa, **negrito**"></textarea>
+      <article id="notePreview" class="note-preview" hidden></article>
+      <footer class="editor-foot"><span id="wordCount"></span><span id="updatedAt"></span></footer>
+    </div>
+  </section>
+</main>
+
+<!-- Modelos -->
+<div id="templatesModal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head"><h2>Modelos de nota</h2><button class="icon-btn" data-close>✕</button></div>
+    <div class="template-grid" id="templateGrid"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<script src="app.js"></script>
+<script src="security.js"></script>
+<script src="firebase-config.js"></script>
+<script src="sync.js"></script>
+<script>
+document.querySelector("#btnPin").onclick = () => window.CadernoSeguranca.configurar();
+document.querySelector("#btnSync").onclick = () => window.CadernoSync.sincronizar();
+</script>
+</body>
+</html>
