@@ -308,14 +308,36 @@ function markdown(txt) {
 }
 
 /* ---------- temas (escolha guardada neste aparelho) ---------- */
-const COR_TEMA = { papel: "#2e6b4f", indigo: "#0b0d12", claro: "#eef1f8", preto: "#000000" };
+const TEMAS = [
+  { id: "papel", nome: "Papel", desc: "caderno de verdade", cor: "#2e6b4f", amostra: ["#e9dcbf", "#fbf6ea", "#fffdf6", "#b3543f"] },
+  { id: "indigo", nome: "Índigo", desc: "escuro índigo/ciano", cor: "#0b0d12", amostra: ["#0d1120", "#141a2e", "#1d2745", "#38bdf8"] },
+  { id: "claro", nome: "Claro", desc: "limpo e luminoso", cor: "#eef1f8", amostra: ["#ffffff", "#f4f6fc", "#eef1f8", "#6d4aff"] },
+  { id: "preto", nome: "Preto premium", desc: "preto com dourado", cor: "#000000", amostra: ["#08080a", "#101014", "#1a1a20", "#d4a94e"] },
+  { id: "lousa", nome: "Lousa de Giz", desc: "quadro verde de giz", cor: "#173d2c", amostra: ["#1d4a36", "#24573f", "#2b6a4c", "#f5eeda"] },
+  { id: "jornal", nome: "Jornal Antigo", desc: "papel de jornal serifado", cor: "#efe6d0", amostra: ["#f4ecd9", "#efe6d0", "#fbf6ea", "#8a2f2b"] },
+  { id: "ceu", nome: "Céu Noturno", desc: "estrelas e lua dourada", cor: "#0a1030", amostra: ["#0d1440", "#121b52", "#1a2568", "#f0d48a"] },
+  { id: "floresta", nome: "Floresta", desc: "verdes e tronco marrom", cor: "#12261a", amostra: ["#3a2a1c", "#173524", "#1e4630", "#7bc47f"] },
+  { id: "aquario", nome: "Aquário", desc: "água azul e bolhas", cor: "#063a4a", amostra: ["#07566b", "#0a6b84", "#0e829e", "#7fe7dc"] },
+  { id: "maquina", nome: "Máquina de Escrever", desc: "folha datilografada", cor: "#e8e2d4", amostra: ["#ddd5c2", "#e8e2d4", "#fbf8ef", "#222222"] },
+  { id: "neon", nome: "Neon Cyberpunk", desc: "preto, rosa e ciano neon", cor: "#07030f", amostra: ["#120626", "#1a0a38", "#240f4d", "#ff2ea6"] },
+  { id: "aquarela", nome: "Aquarela", desc: "manchas pastel de tinta", cor: "#f6efe8", amostra: ["#fdeef2", "#eef6fd", "#f3fbf0", "#e58bb1"] },
+  { id: "biblioteca", nome: "Biblioteca", desc: "madeira escura e dourado", cor: "#2a1a10", amostra: ["#3a2415", "#2a1a10", "#f3e5c8", "#d4a94e"] },
+  { id: "cafe", nome: "Café", desc: "creme e espresso", cor: "#f1e4d3", amostra: ["#4a2f22", "#f1e4d3", "#fbf3e6", "#b3543f"] },
+];
+const COR_TEMA = Object.fromEntries(TEMAS.map(t => [t.id, t.cor]));
 function aplicarTema(tema, mostrarCapa = false) {
   document.documentElement.dataset.theme = tema;
   localStorage.setItem("caderno-digital-tema", tema);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta && COR_TEMA[tema]) meta.content = COR_TEMA[tema];
-  document.querySelectorAll("[data-tema]").forEach(b =>
-    b.classList.toggle("active", b.dataset.tema === tema));
+  document.querySelectorAll("[data-tema]").forEach(b => {
+    b.classList.toggle("active", b.dataset.tema === tema);
+    b.setAttribute("aria-checked", b.dataset.tema === tema ? "true" : "false");
+  });
+  const atual = TEMAS.find(t => t.id === tema) || TEMAS[0];
+  const rotulo = $("#temaAtual"); if (rotulo) rotulo.textContent = atual.nome;
+  const sw = $("#temaSwatch");
+  if (sw) sw.style.background = `linear-gradient(90deg, ${atual.amostra[0]} 0 34%, ${atual.amostra[1]} 34% 67%, ${atual.amostra[2]} 67% 100%)`;
   if (mostrarCapa && tema === "papel") abrirCapa();
 }
 /* capa do caderno (tema Papel): vira sozinha, clique pula, nunca trava */
@@ -339,10 +361,47 @@ function abrirCapa() {
 
 /* ---------- eventos ---------- */
 function ligarEventos() {
+  /* menu em cascata de temas: amostras visuais, prévia ao passar o mouse */
+  const grade = $("#temaGrade"), painel = $("#temaPainel"), btnTema = $("#btnTema");
+  grade.innerHTML = TEMAS.map(t => `
+    <button class="theme-option" role="menuitemradio" data-tema="${t.id}" title="${t.nome} — ${t.desc}">
+      <span class="theme-swatch" aria-hidden="true">
+        <i style="background:${t.amostra[0]}"></i><i style="background:${t.amostra[1]}"></i><i style="background:${t.amostra[2]}"></i>
+        <b style="background:${t.amostra[3]}"></b>
+      </span>
+      <span class="theme-option-text"><strong>${t.nome}</strong><small>${t.desc}</small></span>
+      <span class="theme-check" aria-hidden="true">✓</span>
+    </button>`).join("");
   aplicarTema(document.documentElement.dataset.theme || "papel", true);
-  document.querySelectorAll("[data-tema]").forEach(b =>
-    b.onclick = () => aplicarTema(b.dataset.tema, b.dataset.tema === "papel" &&
-      document.documentElement.dataset.theme !== "papel"));
+  let temaConfirmado = document.documentElement.dataset.theme || "papel";
+  const fecharPainel = (reverter = true) => {
+    painel.hidden = true; btnTema.setAttribute("aria-expanded", "false");
+    if (reverter && document.documentElement.dataset.theme !== temaConfirmado)
+      aplicarTema(temaConfirmado);
+  };
+  btnTema.onclick = e => {
+    e.stopPropagation();
+    const abrir = painel.hidden;
+    painel.hidden = !abrir;
+    btnTema.setAttribute("aria-expanded", abrir ? "true" : "false");
+    if (abrir) temaConfirmado = document.documentElement.dataset.theme;
+  };
+  painel.addEventListener("click", e => e.stopPropagation());
+  document.addEventListener("click", () => { if (!painel.hidden) fecharPainel(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !painel.hidden) fecharPainel(); });
+  grade.querySelectorAll("[data-tema]").forEach(b => {
+    b.addEventListener("mouseenter", () => aplicarTema(b.dataset.tema));
+    b.addEventListener("focus", () => aplicarTema(b.dataset.tema));
+    b.onclick = () => {
+      const anterior = temaConfirmado;
+      temaConfirmado = b.dataset.tema;
+      aplicarTema(b.dataset.tema, b.dataset.tema === "papel" && anterior !== "papel");
+      fecharPainel(false);
+    };
+  });
+  painel.addEventListener("mouseleave", () => {
+    if (document.documentElement.dataset.theme !== temaConfirmado) aplicarTema(temaConfirmado);
+  });
   $("#btnNew").onclick = () => criarNota();
   $("#btnEmptyNew").onclick = () => criarNota();
   $("#btnEmptyNew2").onclick = () => criarNota();

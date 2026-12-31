@@ -27,8 +27,9 @@ a partir do planejamento feito no DeepSeek (estrutura estilo UpNote).
 - Backup/restauração em JSON
 
 ## Visual (30/12/2026)
-- Ícone próprio moderno (livro aberto em C, vidro índigo/ciano) em `icon.png`
-  e `icons/` (192/512/apple-touch; opção 2 guardada em `icons/opcao-2.png`)
+- Ícone escolhido pelo dono em 30/12/2026: **Pedras preciosas** (leque
+  ametista/rubi/safira com moldura dourada) em `icon.png`, `icons/`
+  (512/192/180/64), `assets-b64/` e `icon.svg` no mesmo espírito
 - Cabeçalho com brilho índigo/ciano, botões unidos em bloco único com hover
 - Cor própria por caderno e por tag; cartões de nota com sombra e respiro
 - Temas Índigo (escuro), Claro e Preto premium, com escolha guardada
@@ -39,3 +40,6 @@ a partir do planejamento feito no DeepSeek (estrutura estilo UpNote).
   (fonte Caveat local em `fonts/`, OFL, funciona offline), espiral entre
   notas e editor, costura entre cadernos e notas, marcador de fita na cor
   do caderno. Índigo/Claro/Preto continuam no seletor, escolha guardada.
+## Temas e ícone (prévia aguardando aprovação)
+
+Seletor de temas em menu em cascata com amostras visuais e prévia ao passar o mouse: Papel, Índigo, Claro, Preto premium, Lousa de Giz, Jornal Antigo, Céu Noturno, Floresta, Aquário, Máquina de Escrever, Neon Cyberpunk, Aquarela, Biblioteca e Café. Ícone final escolhido: Pedras preciosas (refinamento 3), aplicado em todos os tamanhos.

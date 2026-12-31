@@ -21,11 +21,15 @@
   </div>
   <div class="top-actions">
     <span id="saveState" class="save-state">Salvo neste aparelho</span>
-    <div class="btn-group theme-group" role="group" aria-label="Tema">
-      <button data-tema="papel" title="Tema Papel — caderno de verdade">Papel</button>
-      <button data-tema="indigo" title="Tema escuro índigo/ciano">Índigo</button>
-      <button data-tema="claro" title="Tema claro">Claro</button>
-      <button data-tema="preto" title="Tema preto premium">Preto</button>
+    <div class="theme-menu-wrap">
+      <button id="btnTema" class="btn ghost theme-btn" aria-haspopup="true" aria-expanded="false" title="Escolher tema">
+        <span class="theme-btn-swatch" id="temaSwatch" aria-hidden="true"></span>
+        <span>Tema: <strong id="temaAtual">Papel</strong></span><span class="theme-caret">▾</span>
+      </button>
+      <div id="temaPainel" class="theme-panel" hidden role="menu" aria-label="Temas">
+        <div class="theme-panel-head"><strong>Escolha o tema</strong><small>passe o mouse para pré-visualizar</small></div>
+        <div id="temaGrade" class="theme-grid"></div>
+      </div>
     </div>
     <div class="btn-group">
       <button id="btnTemplates" class="btn ghost">Modelos</button>

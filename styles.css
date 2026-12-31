@@ -330,3 +330,162 @@ select{background:var(--panel);border:1px solid var(--border);border-radius:11px
 .lock-card input{width:100%;box-sizing:border-box;font-size:22px;text-align:center;letter-spacing:6px;
  padding:12px;border-radius:12px;border:1px solid rgba(0,0,0,.25);margin-bottom:16px}
 .lock-btns{justify-content:center}
+
+/* ---------- menu em cascata de temas (14 temas, amostras visuais) ---------- */
+.theme-menu-wrap{position:relative}
+.theme-btn{display:inline-flex;align-items:center;gap:9px;padding:9px 15px}
+.theme-btn strong{color:var(--text)}
+.theme-btn-swatch{width:30px;height:18px;border-radius:5px;border:1px solid var(--border2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);flex-shrink:0}
+.theme-caret{color:var(--text3);font-size:12px}
+.theme-panel{position:absolute;top:calc(100% + 10px);right:0;width:min(560px,92vw);z-index:40;
+ background:var(--bg2);border:1px solid var(--border2);border-radius:18px;box-shadow:0 28px 70px rgba(0,0,0,.45);
+ padding:16px;animation:tema-abre .16s ease-out}
+.theme-panel[hidden]{display:none}
+@keyframes tema-abre{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.theme-panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:2px 4px 13px}
+.theme-panel-head strong{font-size:15px;color:var(--text)}
+.theme-panel-head small{color:var(--text3);font-size:12px}
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;max-height:min(62vh,560px);overflow-y:auto;padding-right:2px}
+.theme-option{display:flex;align-items:center;gap:11px;text-align:left;padding:9px 11px;border-radius:13px;
+ border:1px solid var(--border);background:var(--bg3);transition:.13s;min-width:0}
+.theme-option:hover,.theme-option:focus-visible{border-color:var(--accent);transform:translateY(-1px);outline:none;box-shadow:var(--shadow)}
+.theme-option.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow)}
+.theme-swatch{position:relative;display:flex;width:52px;height:38px;border-radius:8px;overflow:hidden;flex-shrink:0;
+ border:1px solid rgba(0,0,0,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.theme-swatch i{flex:1}
+.theme-swatch b{position:absolute;right:4px;bottom:4px;width:10px;height:10px;border-radius:50%;border:2px solid rgba(255,255,255,.85)}
+.theme-option-text{display:flex;flex-direction:column;min-width:0;flex:1}
+.theme-option-text strong{font-size:13.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.theme-option-text small{font-size:11.5px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.theme-check{color:var(--accent);font-weight:800;opacity:0}
+.theme-option.active .theme-check{opacity:1}
+@media(max-width:640px){.theme-grid{grid-template-columns:1fr}.theme-panel{right:-70px}}
+
+/* ============================================================
+   10 TEMAS CRIATIVOS — conceitos completos, não só cor:
+   textura, fonte e detalhes próprios por tema.
+   ============================================================ */
+/* 1 Lousa de Giz */
+[data-theme="lousa"]{--bg:#173d2c;--bg2:#1d4a36;--bg3:#24573f;--bg4:#2b6a4c;--panel:rgba(29,74,54,.88);
+ --border:#3d7a5c;--border2:#5a9a7c;--text:#f7f3e3;--text2:#d8e2c8;--text3:#a9bfa0;
+ --accent:#f2c94c;--accent2:#ffd9a0;--grad:linear-gradient(120deg,#e0a92e,#f2c94c);
+ --soft:rgba(242,201,76,.16);--glow1:rgba(255,255,255,.10);--glow2:rgba(242,201,76,.12);
+ --card:linear-gradient(180deg,#24573f,#1d4a36);--shadow:0 12px 28px rgba(5,25,15,.5);
+ --topbar:rgba(23,61,44,.95);--radius:6px;--hand:"Caveat","Segoe Print",cursive}
+[data-theme="lousa"] body::before{background:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.6px);background-size:26px 26px}
+[data-theme="lousa"] .brand strong,[data-theme="lousa"] .col-head h2,[data-theme="lousa"] .note-card h3,[data-theme="lousa"] .note-title{font-family:var(--hand)}
+[data-theme="lousa"] .brand strong{font-size:30px;background:none;color:#fff}
+[data-theme="lousa"] .note-card{border:2px dashed rgba(247,243,227,.55)}
+[data-theme="lousa"] .topbar{border-bottom:6px solid #6b4a2f}
+[data-theme="lousa"] .note-title{font-size:44px}
+/* 2 Jornal Antigo */
+[data-theme="jornal"]{--bg:#e7dcc2;--bg2:#f4ecd9;--bg3:#efe6d0;--bg4:#e2d4b4;--panel:rgba(244,236,217,.92);
+ --border:#c9b992;--border2:#a89268;--text:#2b2418;--text2:#5c5040;--text3:#8a7a5e;
+ --accent:#8a2f2b;--accent2:#2b2418;--grad:linear-gradient(120deg,#6e2320,#a03a34);
+ --soft:rgba(138,47,43,.12);--glow1:rgba(138,47,43,.10);--glow2:rgba(160,130,70,.14);
+ --card:linear-gradient(180deg,#fbf6ea,#f1e7d0);--shadow:0 10px 24px rgba(90,70,35,.22);
+ --topbar:rgba(244,236,217,.96);--radius:3px}
+[data-theme="jornal"] body{font-family:Georgia,"Times New Roman",serif}
+[data-theme="jornal"] .brand strong{background:none;color:var(--text);text-transform:uppercase;letter-spacing:.04em}
+[data-theme="jornal"] .topbar{border-bottom:4px double var(--text)}
+[data-theme="jornal"] .note-title{text-transform:none}
+[data-theme="jornal"] .note-card{border-radius:2px}
+/* 3 Céu Noturno */
+[data-theme="ceu"]{--bg:#070d2b;--bg2:#0d1440;--bg3:#121b52;--bg4:#1a2568;--panel:rgba(13,20,64,.82);
+ --border:#27327a;--border2:#3d4ca8;--text:#f2f0ff;--text2:#c3c8ee;--text3:#8b93c9;
+ --accent:#f0d48a;--accent2:#9db4ff;--grad:linear-gradient(120deg,#d4a94e,#f0d48a);
+ --soft:rgba(240,212,138,.15);--glow1:rgba(157,180,255,.22);--glow2:rgba(240,212,138,.16);
+ --card:linear-gradient(180deg,rgba(26,37,104,.9),rgba(13,20,64,.85));--shadow:0 14px 34px rgba(2,4,25,.6);
+ --topbar:rgba(10,16,48,.92);--radius:18px}
+[data-theme="ceu"] body::before{background:
+ radial-gradient(2px 2px at 12% 22%,#fff,transparent),radial-gradient(1.6px 1.6px at 32% 68%,#ffe9a8,transparent),
+ radial-gradient(2px 2px at 58% 14%,#fff,transparent),radial-gradient(1.5px 1.5px at 76% 44%,#cdd8ff,transparent),
+ radial-gradient(2.2px 2.2px at 90% 78%,#fff,transparent),radial-gradient(1.5px 1.5px at 44% 88%,#ffe9a8,transparent),
+ radial-gradient(700px 380px at 88% -8%,rgba(240,212,138,.25),transparent 60%)}
+/* 4 Floresta */
+[data-theme="floresta"]{--bg:#0f2117;--bg2:#173524;--bg3:#1e4630;--bg4:#28593d;--panel:rgba(23,53,36,.88);
+ --border:#2f6b48;--border2:#478a61;--text:#eef7e8;--text2:#c2dcbc;--text3:#8fb393;
+ --accent:#7bc47f;--accent2:#c9a86a;--grad:linear-gradient(120deg,#3f8a4f,#7bc47f);
+ --soft:rgba(123,196,127,.16);--glow1:rgba(123,196,127,.18);--glow2:rgba(201,168,106,.12);
+ --card:linear-gradient(180deg,#1e4630,#173524);--shadow:0 14px 30px rgba(3,18,9,.55);
+ --topbar:rgba(18,38,26,.94);--radius:20px}
+[data-theme="floresta"] .notebooks{background:repeating-linear-gradient(90deg,#3a2a1c 0 14px,#44331f 14px 28px)}
+[data-theme="floresta"] .note-card{border-radius:20px 6px 20px 6px}
+/* 5 Aquário */
+[data-theme="aquario"]{--bg:#042f3e;--bg2:#063a4a;--bg3:#07566b;--bg4:#0a6b84;--panel:rgba(6,58,74,.85);
+ --border:#0e829e;--border2:#35a8c4;--text:#eafcff;--text2:#bfeaf2;--text3:#82c4d4;
+ --accent:#2dd4bf;--accent2:#7fe7dc;--grad:linear-gradient(120deg,#0ea5b7,#2dd4bf);
+ --soft:rgba(45,212,191,.16);--glow1:rgba(45,212,191,.22);--glow2:rgba(56,189,248,.18);
+ --card:linear-gradient(180deg,rgba(10,107,132,.9),rgba(6,58,74,.88));--shadow:0 14px 30px rgba(1,25,35,.55);
+ --topbar:rgba(4,47,62,.92);--radius:24px}
+[data-theme="aquario"] body::before{background:
+ radial-gradient(circle at 18% 78%,transparent 0 9px,rgba(191,234,242,.35) 10px 11px,transparent 12px),
+ radial-gradient(circle at 84% 62%,transparent 0 13px,rgba(191,234,242,.28) 14px 15px,transparent 16px),
+ radial-gradient(circle at 66% 86%,transparent 0 7px,rgba(191,234,242,.4) 8px 9px,transparent 10px),
+ radial-gradient(800px 420px at 50% -12%,rgba(127,231,220,.22),transparent 62%)}
+[data-theme="aquario"] .note-card,[data-theme="aquario"] .btn-group{border-radius:24px}
+/* 6 Máquina de Escrever */
+[data-theme="maquina"]{--bg:#d8d0bc;--bg2:#e8e2d4;--bg3:#efe9da;--bg4:#ddd5c2;--panel:rgba(232,226,212,.94);
+ --border:#b8ad94;--border2:#948a70;--text:#222222;--text2:#4d4a42;--text3:#7d786a;
+ --accent:#222222;--accent2:#8a2f2b;--grad:linear-gradient(120deg,#111,#444);
+ --soft:rgba(34,34,34,.10);--glow1:rgba(34,34,34,.08);--glow2:rgba(138,47,43,.10);
+ --card:linear-gradient(180deg,#fbf8ef,#f1ebdb);--shadow:0 10px 22px rgba(70,62,45,.25);
+ --topbar:rgba(232,226,212,.97);--radius:2px}
+[data-theme="maquina"] body,[data-theme="maquina"] .note-body,[data-theme="maquina"] .note-preview,[data-theme="maquina"] .note-title{font-family:"Courier New",Courier,monospace}
+[data-theme="maquina"] .brand strong{background:none;color:var(--text);text-transform:uppercase}
+[data-theme="maquina"] .topbar{border-bottom:8px solid #222}
+[data-theme="maquina"] .editor-inner{background:#fbf8ef;border:1px solid var(--border);padding:28px 36px;box-shadow:var(--shadow)}
+/* 7 Neon Cyberpunk */
+[data-theme="neon"]{--bg:#07030f;--bg2:#120626;--bg3:#1a0a38;--bg4:#240f4d;--panel:rgba(18,6,38,.88);
+ --border:#4d1a8a;--border2:#7c2bd6;--text:#f6ecff;--text2:#d5b8ff;--text3:#9a7bc9;
+ --accent:#ff2ea6;--accent2:#00e5ff;--grad:linear-gradient(120deg,#ff2ea6,#7c2bd6,#00e5ff);
+ --soft:rgba(255,46,166,.16);--glow1:rgba(255,46,166,.30);--glow2:rgba(0,229,255,.24);
+ --card:linear-gradient(180deg,rgba(36,15,77,.92),rgba(18,6,38,.9));--shadow:0 0 24px rgba(255,46,166,.28);
+ --topbar:rgba(10,3,24,.94);--radius:4px}
+[data-theme="neon"] body::before{background:
+ repeating-linear-gradient(0deg,rgba(0,229,255,.07) 0 1px,transparent 1px 42px),
+ repeating-linear-gradient(90deg,rgba(255,46,166,.07) 0 1px,transparent 1px 42px),
+ radial-gradient(800px 420px at 85% -10%,rgba(255,46,166,.28),transparent 62%)}
+[data-theme="neon"] .note-card,[data-theme="neon"] .btn-group{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+[data-theme="neon"] .brand strong{letter-spacing:.08em;text-transform:uppercase}
+/* 8 Aquarela */
+[data-theme="aquarela"]{--bg:#f6efe8;--bg2:#fffaf4;--bg3:#fdf3ec;--bg4:#f3e6da;--panel:rgba(255,250,244,.86);
+ --border:#ecd9cc;--border2:#dcbda6;--text:#43332e;--text2:#7a6258;--text3:#a98d80;
+ --accent:#d96c9e;--accent2:#5aa7c7;--grad:linear-gradient(120deg,#e58bb1,#8ec9e8,#a8d8a8);
+ --soft:rgba(229,139,177,.16);--glow1:rgba(229,139,177,.24);--glow2:rgba(142,201,232,.24);
+ --card:linear-gradient(180deg,#fffdf9,#fdf3ec);--shadow:0 12px 28px rgba(160,110,90,.18);
+ --topbar:rgba(255,250,244,.92);--radius:26px;--hand:"Caveat","Segoe Print",cursive}
+[data-theme="aquarela"] body::before{background:
+ radial-gradient(420px 260px at 12% 18%,rgba(229,139,177,.30),transparent 65%),
+ radial-gradient(460px 300px at 88% 12%,rgba(142,201,232,.32),transparent 65%),
+ radial-gradient(520px 340px at 55% 95%,rgba(168,216,168,.30),transparent 65%)}
+[data-theme="aquarela"] .brand strong,[data-theme="aquarela"] .note-card h3,[data-theme="aquarela"] .note-title{font-family:var(--hand)}
+[data-theme="aquarela"] .brand strong{font-size:31px}
+[data-theme="aquarela"] .note-card{border-radius:26px 10px 26px 10px}
+/* 9 Biblioteca de Madeira */
+[data-theme="biblioteca"]{--bg:#211408;--bg2:#2a1a10;--bg3:#3a2415;--bg4:#4a301c;--panel:rgba(42,26,16,.9);
+ --border:#5d3f24;--border2:#82603a;--text:#f3e5c8;--text2:#d9c39c;--text3:#a98d68;
+ --accent:#d4a94e;--accent2:#f0d48a;--grad:linear-gradient(120deg,#a87c2e,#d4a94e);
+ --soft:rgba(212,169,78,.16);--glow1:rgba(212,169,78,.18);--glow2:rgba(120,72,30,.22);
+ --card:linear-gradient(180deg,#3a2415,#2a1a10);--shadow:0 16px 34px rgba(10,5,0,.6);
+ --topbar:rgba(33,20,8,.95);--radius:8px}
+[data-theme="biblioteca"] body{font-family:Georgia,"Times New Roman",serif}
+[data-theme="biblioteca"] .notebooks{background:repeating-linear-gradient(90deg,#3a2415 0 18px,#2f1d10 18px 36px)}
+[data-theme="biblioteca"] .editor-inner{background:linear-gradient(180deg,#f7ecd2,#f0dfba);color:#3a2a18;border-radius:4px;padding:28px 38px;box-shadow:0 22px 44px rgba(0,0,0,.5)}
+[data-theme="biblioteca"] .note-title,[data-theme="biblioteca"] .note-body,[data-theme="biblioteca"] .note-preview{color:#3a2a18}
+/* 10 Café */
+[data-theme="cafe"]{--bg:#e9d8c3;--bg2:#f1e4d3;--bg3:#f7ecdc;--bg4:#e2cdb2;--panel:rgba(241,228,211,.92);
+ --border:#d3b995;--border2:#b08d63;--text:#3d281c;--text2:#6e4f3a;--text3:#9a7a5e;
+ --accent:#8a4b2a;--accent2:#b3543f;--grad:linear-gradient(120deg,#6e3a20,#b3543f);
+ --soft:rgba(138,75,42,.14);--glow1:rgba(179,84,63,.16);--glow2:rgba(212,169,78,.18);
+ --card:linear-gradient(180deg,#fbf3e6,#f3e4cf);--shadow:0 12px 26px rgba(100,64,35,.24);
+ --topbar:rgba(241,228,211,.96);--radius:16px;--hand:"Caveat","Segoe Print",cursive}
+[data-theme="cafe"] body::before{background:
+ radial-gradient(circle at 88% 82%,transparent 0 54px,rgba(138,75,42,.20) 55px 61px,transparent 62px),
+ radial-gradient(circle at 8% 16%,transparent 0 34px,rgba(138,75,42,.14) 35px 39px,transparent 40px),
+ radial-gradient(800px 420px at 50% -12%,rgba(212,169,78,.22),transparent 62%)}
+[data-theme="cafe"] .notebooks{background:linear-gradient(180deg,#4a2f22,#3d281c)}
+[data-theme="cafe"] .notebooks .col-head h2,[data-theme="cafe"] .notebooks .nb-item,[data-theme="cafe"] .notebooks .side-section h3{color:#f1e4d3}
+[data-theme="cafe"] .notebooks .nb-item.active{background:rgba(241,228,211,.16);color:#fff}
+[data-theme="cafe"] .brand strong,[data-theme="cafe"] .note-title{font-family:var(--hand)}
+[data-theme="cafe"] .brand strong{font-size:31px;background:none;color:var(--accent)}
