@@ -221,7 +221,7 @@ function desenharLista() {
     return `
     <article class="note-card ${n.id === notaAbertaId ? "active" : ""}" data-nota="${n.id}" tabindex="0" role="button" aria-label="${esc(n.titulo || "Sem título")}">
       <div class="card-main">
-        <h3>${n.fixada ? "📌" : ""}${esc(n.titulo || "Sem título")}${n.favorita ? '<span class="fav">★</span>' : ""}</h3>
+        <h3>${n.fixada ? "📌" : ""}${esc(n.titulo || "Sem título")}${n.favorita ? '<span class="fav">★</span>' : ""}${(n.anexos||[]).length ? '<span class="fav" title="Tem anexo">📎</span>' : ""}</h3>
         <p>${esc(n.corpo.replace(/[#>*`\-|\[\]]/g, " ").replace(/\s+/g, " ").trim().slice(0, 140)) || "Nota vazia"}</p>
         <div class="card-meta">
           ${tagsDe(n).slice(0, 3).map(t => `<span class="mini-tag" style="--c:${corDe(t)}">${esc(t)}</span>`).join("")}
@@ -376,6 +376,7 @@ function desenharEditor() {
   $("#notePreview").hidden = !previa;
   $("#btnPreview").textContent = previa ? "Editar" : "Prévia";
   if (previa) $("#notePreview").innerHTML = markdown(n.corpo);
+  if (window.CadernoAnexos) window.CadernoAnexos.desenhar(n);
 }
 function desenharTudo() { desenharCadernos(); desenharLista(); desenharEditor(); }
 
@@ -615,6 +616,9 @@ function ligarEventos() {
 window.CadernoApp = {
   obterEstado: () => JSON.parse(JSON.stringify(estado)),
   aplicarEstado: novo => { estado = novo; notaAbertaId = null; persistir(); desenharTudo(); },
+  notaAberta: () => notaAberta(),
+  tocarNota: n => { tocar(n); desenharLista(); },
+  avisar: msg => toast(msg),
 };
 
 /* ---------- início ---------- */

@@ -10,7 +10,7 @@ rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 
 for (const f of ["index.html", "styles.css", "app.js", "security.js", "sync.js",
-                 "firebase-config.js", "ponte.js", "manifest.webmanifest", "icon.svg"])
+                 "firebase-config.js", "ponte.js", "anexos.js", "manifest.webmanifest", "icon.svg"])
   cpSync(join(raiz, f), join(dist, f));
 
 const binarios = ["icon.png", "icons/icon-192.png", "icons/icon-512.png",

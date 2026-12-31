@@ -9,11 +9,11 @@
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script>document.documentElement.dataset.theme=localStorage.getItem("caderno-digital-tema")||"papel"</script>
-<link rel="stylesheet" href="styles.css?v=20261231-7">
+<link rel="stylesheet" href="styles.css?v=20261231-8">
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="cd-icon" src="icon.png?v=20261231-7" alt="Ícone do Caderno Digital">
+  <div class="brand"><img class="cd-icon" src="icon.png?v=20261231-8" alt="Ícone do Caderno Digital">
     <div><strong>Caderno Digital</strong><small>organizado, leve e seu</small></div>
   </div>
   <div class="top-search">
@@ -84,7 +84,7 @@
   <!-- Coluna 3: nota aberta -->
   <section class="col editor" id="editorCol">
     <div id="editorEmpty" class="editor-empty">
-      <img class="cd-icon big" src="icon.png?v=20261231-7" alt="Ícone do Caderno Digital">
+      <img class="cd-icon big" src="icon.png?v=20261231-8" alt="Ícone do Caderno Digital">
       <h2>Escolha uma nota</h2>
       <p>Ou crie uma nova — do zero ou a partir de um modelo.</p>
       <div class="row btn-group"><button class="btn primary" id="btnEmptyNew2">＋ Nova nota</button>
@@ -98,6 +98,7 @@
         <div class="btn-group">
           <button id="btnFixar" class="icon-btn" title="Fixar">📌</button>
           <button id="btnFav" class="icon-btn" title="Favoritar">☆</button>
+          <button id="btnAnexar" class="btn ghost small" title="Anexar arquivo: pequeno fica na nota, grande vai ao Google Drive">📎 Anexar</button>
           <button id="btnPreview" class="btn ghost small">Prévia</button>
           <button id="btnDuplicate" class="icon-btn" title="Duplicar">⧉</button>
           <button id="btnTrash" class="icon-btn danger" title="Mover para a lixeira">🗑</button>
@@ -117,6 +118,8 @@
       </div>
       <textarea id="noteBody" class="note-body" placeholder="Escreva aqui… Markdown é bem-vindo: ## título, - [ ] tarefa, **negrito**"></textarea>
       <article id="notePreview" class="note-preview" hidden></article>
+      <section id="anexosArea" class="anexos-area" hidden></section>
+      <input id="anexoFile" type="file" multiple hidden>
       <footer class="editor-foot"><span id="wordCount"></span><span id="updatedAt"></span></footer>
     </div>
   </section>
@@ -131,11 +134,12 @@
 </div>
 
 <div id="toast" class="toast" hidden></div>
-<script src="app.js?v=20261231-7"></script>
-<script src="security.js?v=20261231-7"></script>
-<script src="firebase-config.js?v=20261231-7"></script>
-<script src="sync.js?v=20261231-7"></script>
-<script src="ponte.js?v=20261231-7"></script>
+<script src="app.js?v=20261231-8"></script>
+<script src="security.js?v=20261231-8"></script>
+<script src="firebase-config.js?v=20261231-8"></script>
+<script src="sync.js?v=20261231-8"></script>
+<script src="ponte.js?v=20261231-8"></script>
+<script src="anexos.js?v=20261231-8"></script>
 <script>
 document.querySelector("#btnPin").onclick = () => window.CadernoSeguranca.configurar();
 document.querySelector("#btnBloqueio").onclick = () => window.CadernoSeguranca.temPin() ? window.CadernoSeguranca.bloquear() : window.CadernoSeguranca.configurar();

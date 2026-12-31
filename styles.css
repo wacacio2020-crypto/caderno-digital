@@ -506,3 +506,24 @@ body.cd-bloqueado .layout,body.cd-bloqueado .topbar{filter:blur(7px);pointer-eve
 .mover-aqui{flex:none;color:var(--text2);font-size:12px;font-weight:600}
 .mover-form{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--text2);font-size:13.5px}
 .mover-form input{width:70px;padding:9px 10px;border-radius:10px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-weight:700;text-align:center}
+
+/* anexos + visualizador de PDF dentro da nota */
+.anexos-area{margin-top:18px;border-top:1px solid var(--border);padding-top:14px}
+.anexos-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.anexos-head span{color:var(--text3);font-size:12px}
+.anexos-vazio{color:var(--text3);font-size:13px}
+.anexos-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.anexo-card{border:1px solid var(--border);border-radius:14px;background:var(--bg3);padding:10px;display:flex;flex-direction:column;gap:8px}
+.anexo-previa{display:flex;align-items:center;justify-content:center;min-height:64px}
+.anexo-previa iframe{width:100%;height:340px;border:1px solid var(--border);border-radius:10px;background:#fff}
+.anexo-previa img,.anexo-previa video{max-width:100%;max-height:260px;border-radius:10px}
+.anexo-previa audio{width:100%}
+.anexo-icone{font-size:40px}
+.anexo-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.anexo-nome{font-weight:600;font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.anexo-estado{color:var(--text2);font-size:12px}
+.anexo-erro{color:var(--red,#fb7185);font-size:12px;word-break:break-word}
+.anexo-barra{display:block;height:6px;border-radius:99px;background:var(--bg4);overflow:hidden}
+.anexo-barra i{display:block;height:100%;background:var(--grad);transition:width .2s}
+.anexo-acoes{display:flex;gap:6px;flex-wrap:wrap}
+.anexo-acoes .btn{text-decoration:none}

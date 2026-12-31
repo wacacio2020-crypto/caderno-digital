@@ -359,7 +359,21 @@
       rev: 1,
       updatedByApp: PONTE_APP,
       contentHash: "",
-      attachments: preserved.attachments || [],
+      attachments: (note.anexos && note.anexos.length)
+        ? note.anexos.slice(0, 20).map(a => ({
+            nome: String(a.nome || "arquivo").slice(0, 200),
+            tipo: a.tipo || "application/octet-stream",
+            tamanho: a.tamanho == null ? null : a.tamanho,
+            ponteDriveId: a.driveId || null,
+            origem: PONTE_APP,
+            fonte: a.driveId ? "gdrive" : (a.dados && a.dados.length <= 200000 ? "inline" : "local"),
+            kind: a.tipo === "application/pdf" ? "pdf"
+              : (a.tipo || "").startsWith("image/") ? "img"
+              : (a.tipo || "").startsWith("audio/") ? "audio"
+              : (a.tipo || "").startsWith("video/") ? "video" : "arquivo",
+            ...(a.dados && a.dados.length <= 200000 ? { dados: a.dados } : {})
+          }))
+        : (preserved.attachments || []),
       origins: { digital: String(note.id) },
       conflictOf: null,
       conflictReason: null
@@ -375,6 +389,24 @@
     attachments: doc.attachments || []
   });
 
+
+  /* anexos da casa -> formato local, preservando dados/drive daqui */
+  function anexosDaCasa(doc, local) {
+    const atuais = (local && local.anexos) || [];
+    return (doc.attachments || []).slice(0, 20).map((a, i) => {
+      const meu = atuais.find(x => (a.ponteDriveId && x.driveId === a.ponteDriveId) || x.nome === a.nome) || {};
+      return {
+        id: meu.id || ("ponte-" + i + "-" + Math.random().toString(36).slice(2, 8)),
+        nome: a.nome || meu.nome || "arquivo",
+        tipo: a.tipo || meu.tipo || "application/octet-stream",
+        tamanho: a.tamanho == null ? (meu.tamanho ?? null) : a.tamanho,
+        criadoEm: meu.criadoEm || new Date().toISOString(),
+        fonte: a.ponteDriveId ? "drive" : (a.dados || meu.dados ? "local" : (meu.fonte || "local")),
+        ...(a.ponteDriveId || meu.driveId ? { driveId: a.ponteDriveId || meu.driveId } : {}),
+        ...(a.dados || meu.dados ? { dados: a.dados || meu.dados } : {})
+      };
+    });
+  }
   /* ---------- aplicar o que veio da casa ---------- */
   function garantirCaderno(est, nome) {
     const existente = todosCadernos(est).find(c => norm(c.nome) === norm(nome));
@@ -435,7 +467,8 @@
           favorita: !!doc.favorite, fixada: !!doc.pinned, lixeira: !!doc.trashed,
           ordem: (typeof doc.order === "number" && isFinite(doc.order)) ? doc.order : undefined,
           criadaEm: Date.parse(doc.createdAt) || Date.now(),
-          atualizadaEm: Date.parse(doc.editedAt) || Date.now()
+          atualizadaEm: Date.parse(doc.editedAt) || Date.now(),
+          anexos: anexosDaCasa(doc, null)
         };
         est.notas.unshift(local);
         mudou = true;
@@ -451,6 +484,7 @@
           local.favorita = !!doc.favorite;
           local.fixada = !!doc.pinned;
           if (typeof doc.order === "number" && isFinite(doc.order)) local.ordem = doc.order;
+          if ((doc.attachments || []).length) local.anexos = anexosDaCasa(doc, local);
           local.lixeira = !!doc.trashed;
           local.atualizadaEm = Date.parse(doc.editedAt) || Date.now();
           mudou = true;
