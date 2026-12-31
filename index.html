@@ -9,11 +9,11 @@
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script>document.documentElement.dataset.theme=localStorage.getItem("caderno-digital-tema")||"papel"</script>
-<link rel="stylesheet" href="styles.css?v=20261231-2">
+<link rel="stylesheet" href="styles.css?v=20261231-3">
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="cd-icon" src="icon.png?v=20261231-2" alt="Ícone do Caderno Digital">
+  <div class="brand"><img class="cd-icon" src="icon.png?v=20261231-3" alt="Ícone do Caderno Digital">
     <div><strong>Caderno Digital</strong><small>organizado, leve e seu</small></div>
   </div>
   <div class="top-search">
@@ -21,6 +21,7 @@
   </div>
   <div class="top-actions">
     <span id="saveState" class="save-state">Salvo neste aparelho</span>
+    <button id="btnBloqueio" class="btn ghost" title="Bloqueio por PIN e digital, igual aos outros cadernos">🔒 Criar PIN</button>
     <div class="theme-menu-wrap">
       <button id="btnTema" class="btn ghost theme-btn" aria-haspopup="true" aria-expanded="false" title="Escolher tema">
         <span class="theme-btn-swatch" id="temaSwatch" aria-hidden="true"></span>
@@ -101,7 +102,7 @@
   <!-- Coluna 3: nota aberta -->
   <section class="col editor" id="editorCol">
     <div id="editorEmpty" class="editor-empty">
-      <img class="cd-icon big" src="icon.png?v=20261231-2" alt="Ícone do Caderno Digital">
+      <img class="cd-icon big" src="icon.png?v=20261231-3" alt="Ícone do Caderno Digital">
       <h2>Escolha uma nota</h2>
       <p>Ou crie uma nova — do zero ou a partir de um modelo.</p>
       <div class="row btn-group"><button class="btn primary" id="btnEmptyNew2">＋ Nova nota</button>
@@ -113,7 +114,7 @@
         <select id="noteNotebook" title="Caderno da nota"></select>
         <div class="spacer"></div>
         <div class="btn-group">
-          <button id="btnPin" class="icon-btn" title="Fixar">📌</button>
+          <button id="btnFixar" class="icon-btn" title="Fixar">📌</button>
           <button id="btnFav" class="icon-btn" title="Favoritar">☆</button>
           <button id="btnPreview" class="btn ghost small">Prévia</button>
           <button id="btnDuplicate" class="icon-btn" title="Duplicar">⧉</button>
@@ -148,12 +149,13 @@
 </div>
 
 <div id="toast" class="toast" hidden></div>
-<script src="app.js?v=20261231-2"></script>
-<script src="security.js?v=20261231-2"></script>
-<script src="firebase-config.js?v=20261231-2"></script>
-<script src="sync.js?v=20261231-2"></script>
+<script src="app.js?v=20261231-3"></script>
+<script src="security.js?v=20261231-3"></script>
+<script src="firebase-config.js?v=20261231-3"></script>
+<script src="sync.js?v=20261231-3"></script>
 <script>
 document.querySelector("#btnPin").onclick = () => window.CadernoSeguranca.configurar();
+document.querySelector("#btnBloqueio").onclick = () => window.CadernoSeguranca.temPin() ? window.CadernoSeguranca.bloquear() : window.CadernoSeguranca.configurar();
 document.querySelector("#btnSync").onclick = () => window.CadernoSync.sincronizar();
 </script>
 </body>

@@ -489,3 +489,25 @@ select{background:var(--panel);border:1px solid var(--border);border-radius:11px
 [data-theme="cafe"] .notebooks .nb-item.active{background:rgba(241,228,211,.16);color:#fff}
 [data-theme="cafe"] .brand strong,[data-theme="cafe"] .note-title{font-family:var(--hand)}
 [data-theme="cafe"] .brand strong{font-size:31px;background:none;color:var(--accent)}
+
+/* ---------- bloqueio PIN/digital (igual aos outros cadernos) ---------- */
+body.cd-bloqueado .layout,body.cd-bloqueado .topbar{filter:blur(7px);pointer-events:none;user-select:none}
+.lock-screen{z-index:120}
+.lock-dots{display:flex;gap:10px;justify-content:center;margin:4px 0 14px;min-height:14px}
+.lock-dots span{width:13px;height:13px;border-radius:50%;border:2px solid var(--accent2,#b8860b);opacity:.45;transition:all .15s}
+.lock-dots span.on{background:var(--accent2,#b8860b);opacity:1;transform:scale(1.15)}
+.lock-pad{display:grid;grid-template-columns:repeat(3,64px);gap:9px;justify-content:center;margin:0 auto 16px}
+.lock-key{height:52px;border-radius:14px;border:1px solid var(--border2,rgba(0,0,0,.18));
+ background:var(--panel2,rgba(255,255,255,.55));color:var(--text,#3a2e20);font-size:20px;font-weight:600;cursor:pointer}
+.lock-key:hover{border-color:var(--accent2,#b8860b);transform:translateY(-1px)}
+.lock-key:active{transform:scale(.96)}
+.lock-card.shake{animation:cd-shake .4s}
+@keyframes cd-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.lock-config{width:min(440px,92vw)}
+.lock-config label{display:block;text-align:left;font-size:13px;font-weight:600;margin:12px 0 0;color:var(--text2,#6b5a44)}
+.lock-config input{width:100%;box-sizing:border-box;margin-top:5px;font-size:19px;text-align:center;letter-spacing:5px;
+ padding:11px;border-radius:11px;border:1px solid var(--border2,rgba(0,0,0,.25));
+ background:var(--panel2,#fff);color:var(--text,#3a2e20)}
+.lock-info{opacity:.8;line-height:1.45}
+.lock-msg{min-height:20px;font-weight:600;color:var(--accent2,#8a6d1f)}
+.lock-cfg-btns{flex-wrap:wrap;justify-content:center;margin-top:8px}

@@ -238,7 +238,7 @@ function desenharEditor() {
     .map(c => `<option value="${c.id}" ${c.id === n.caderno ? "selected" : ""}>${esc(c.nome)}</option>`).join("");
   $("#btnFav").textContent = n.favorita ? "★" : "☆";
   $("#btnFav").classList.toggle("active", n.favorita);
-  $("#btnPin").classList.toggle("active", n.fixada);
+  $("#btnFixar").classList.toggle("active", n.fixada);
   $("#trashBanner").hidden = !n.lixeira;
   $("#btnTrash").style.display = n.lixeira ? "none" : "";
   $("#noteMeta").textContent = nomeCaderno(n.caderno);
@@ -452,7 +452,7 @@ function ligarEventos() {
     toast(`Movida para ${nomeCaderno(n.caderno)}`);
   };
   $("#btnFav").onclick = () => { const n = notaAberta(); if (n) { n.favorita = !n.favorita; tocar(n); desenharTudo(); } };
-  $("#btnPin").onclick = () => { const n = notaAberta(); if (n) { n.fixada = !n.fixada; tocar(n); desenharTudo(); } };
+  $("#btnFixar").onclick = () => { const n = notaAberta(); if (n) { n.fixada = !n.fixada; tocar(n); desenharTudo(); } };
   $("#btnPreview").onclick = () => { previa = !previa; desenharEditor(); };
   $("#btnDuplicate").onclick = () => {
     const n = notaAberta(); if (!n) return;
