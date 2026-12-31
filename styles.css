@@ -483,15 +483,26 @@ body.cd-bloqueado .layout,body.cd-bloqueado .topbar{filter:blur(7px);pointer-eve
 .lock-mostrar input{width:auto!important;margin:0!important;accent-color:var(--accent2,#b8860b)}
 .lock-card .lock-mostrar{justify-content:center;margin:-6px 0 14px;font-size:13px;opacity:.85}
 
-/* subir/descer nota: discretos, aparecem ao encostar o mouse (igual Meu Caderno) */
+/* subir/descer nota: clique uma casa, segurar vai andando; ⠿ arrasta */
 .note-card{display:flex;gap:8px;cursor:pointer}
 .card-main{flex:1;min-width:0}
+.card-drag{flex:none;align-self:center;width:28px;padding:14px 0;text-align:center;font-size:19px;line-height:1;color:var(--text2);opacity:.55;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px;transition:.13s}
+.card-drag:hover{opacity:1;background:var(--bg4);color:var(--text)}
+.card-drag:active{cursor:grabbing}
 .card-move{display:flex;flex-direction:column;justify-content:center;gap:2px;flex:none}
-.card-move button{background:none;border:1px solid transparent;border-radius:8px;color:var(--text2);font-size:11px;line-height:1;padding:5px 6px;cursor:pointer;opacity:0;transition:.13s}
+.card-move button{background:none;border:1px solid transparent;border-radius:8px;color:var(--text2);font-size:11px;line-height:1;padding:5px 6px;cursor:pointer;opacity:0;transition:.13s;touch-action:none;user-select:none;-webkit-user-select:none}
 .note-card:hover .card-move button,.note-card:focus-within .card-move button{opacity:.75}
 .card-move button:hover:not(:disabled){opacity:1;background:var(--bg4);border-color:var(--border);color:var(--text)}
+.card-move button.segurando{opacity:1!important;background:var(--grad);border-color:transparent;color:#fff;transform:scale(1.18)}
 .card-move button:disabled{opacity:.15!important;cursor:default}
-@media (hover:none){.card-move button{opacity:.6}}
+@media (hover:none){.card-move button{opacity:.6}.card-drag{opacity:.75}}
+body.arrastando-nota{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.note-list{position:relative}
+.note-list.arrastando-lista .note-card{transform:none}
+.note-card.arrastando{position:relative;z-index:6;transition:none;box-shadow:0 22px 44px rgba(0,0,0,.38),0 0 0 2px var(--accent);opacity:.97;cursor:grabbing}
+.note-card.deslocando{transition:transform .16s ease}
+.drop-indicator{position:absolute;left:2px;right:2px;height:0;border-top:3px dashed var(--accent);z-index:5;pointer-events:none}
+.drop-indicator span{position:absolute;right:6px;top:-13px;background:var(--grad);color:#fff;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;box-shadow:var(--shadow);white-space:nowrap}
 
 /* ✋ mover para posição: lista numerada, legível em todos os temas */
 .mover-card{width:min(480px,92vw)}

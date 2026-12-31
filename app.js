@@ -220,6 +220,7 @@ function desenharLista() {
     const gi = grupo.indexOf(n);
     return `
     <article class="note-card ${n.id === notaAbertaId ? "active" : ""}" data-nota="${n.id}" tabindex="0" role="button" aria-label="${esc(n.titulo || "Sem título")}">
+      <div class="card-drag" data-arrastar="${n.id}" title="Arrastar nota até a posição desejada" aria-label="Arrastar nota até a posição desejada">⠿</div>
       <div class="card-main">
         <h3>${n.fixada ? "📌" : ""}${esc(n.titulo || "Sem título")}${n.favorita ? '<span class="fav">★</span>' : ""}${(n.anexos||[]).length ? '<span class="fav" title="Tem anexo">📎</span>' : ""}</h3>
         <p>${esc(n.corpo.replace(/[#>*`\-|\[\]]/g, " ").replace(/\s+/g, " ").trim().slice(0, 140)) || "Nota vazia"}</p>
@@ -229,29 +230,38 @@ function desenharLista() {
         </div>
       </div>
       <div class="card-move" aria-label="Reorganizar nota">
-        <button type="button" data-mover="subir" data-id="${n.id}" title="Subir nota" aria-label="Subir nota" ${gi === 0 ? "disabled" : ""}>▲</button>
-        <button type="button" data-mover="descer" data-id="${n.id}" title="Descer nota" aria-label="Descer nota" ${gi === grupo.length - 1 ? "disabled" : ""}>▼</button>
+        <button type="button" data-mover="subir" data-id="${n.id}" title="Subir nota — clique ou segure para ir subindo" aria-label="Subir nota, clique ou segure" ${gi === 0 ? "disabled" : ""}>▲</button>
+        <button type="button" data-mover="descer" data-id="${n.id}" title="Descer nota — clique ou segure para ir descendo" aria-label="Descer nota, clique ou segure" ${gi === grupo.length - 1 ? "disabled" : ""}>▼</button>
         <button type="button" data-mover="posicao" data-id="${n.id}" title="Mover para posição…" aria-label="Mover para posição" ${grupo.length < 2 ? "disabled" : ""}>✋</button>
       </div>
     </article>`;
   }).join("");
   $("#noteList").querySelectorAll("[data-nota]").forEach(b => {
-    b.onclick = e => { if (!e.target.closest("[data-mover]")) abrirNota(b.dataset.nota); };
+    b.onclick = e => { if (!e.target.closest("[data-mover],[data-arrastar]") && Date.now() > suprimirCliqueAte) abrirNota(b.dataset.nota); };
     b.onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && !e.target.closest("[data-mover]")) { e.preventDefault(); abrirNota(b.dataset.nota); } };
   });
-  $("#noteList").querySelectorAll("[data-mover]").forEach(b => b.onclick = e => {
-    e.stopPropagation();
-    if (b.dataset.mover === "posicao") abrirMoverPara(b.dataset.id);
-    else moverNota(b.dataset.id, b.dataset.mover === "subir" ? -1 : 1);
+  $("#noteList").querySelectorAll("[data-mover]").forEach(b => {
+    b.onclick = e => {
+      e.stopPropagation();
+      if (Date.now() <= suprimirCliqueAte) return; /* o clique do soltar já moveu */
+      if (b.dataset.mover === "posicao") abrirMoverPara(b.dataset.id);
+      else moverNota(b.dataset.id, b.dataset.mover === "subir" ? -1 : 1);
+    };
+    if (b.dataset.mover !== "posicao")
+      b.onpointerdown = e => iniciarSegurar(e, b.dataset.id, b.dataset.mover === "subir" ? -1 : 1);
   });
+  $("#noteList").querySelectorAll("[data-arrastar]").forEach(a =>
+    a.onpointerdown = e => iniciarArrasto(e, a.dataset.arrastar));
 }
 
-/* ---------- subir / descer / mover para posição (igual aos outros) ----------
-   ▲▼ andam uma casa; ✋ abre "Mover para..." com a lista numerada e
-   campo de posição: a nota vai direto para onde ele quiser, do fim
-   para o começo e vice-versa. A ordem fica guardada na nota (campo
-   ordem, que a ponte leva como order) e a lista passa para
-   "Minha ordem". Fixadas continuam no topo: mover não fixa/desafixa. */
+/* ---------- subir / descer / arrastar / mover para posição ----------
+   ▲▼: clique anda uma casa; SEGURAR vai subindo/descendo casa a
+   casa até soltar. ⠿ é a alça: arrasta a nota (mouse ou toque) até
+   a posição desejada, mostrando onde vai soltar. ✋ continua abrindo
+   a lista numerada. A ordem fica guardada na nota (campo ordem, que
+   a ponte leva como order) e a lista passa para "Minha ordem".
+   Fixadas continuam no topo: mover não fixa/desafixa. */
+let suprimirCliqueAte = 0;
 function sequenciaCompleta(ordemAntes) {
   return estado.notas.filter(n => !n.lixeira).slice().sort((a, b) =>
     (b.fixada - a.fixada) ||
@@ -259,6 +269,13 @@ function sequenciaCompleta(ordemAntes) {
      (ordemAntes === "az" ? a.titulo.localeCompare(b.titulo, "pt-BR")
       : ordemAntes === "old" ? a.atualizadaEm - b.atualizadaEm
       : b.atualizadaEm - a.atualizadaEm)));
+}
+function rolarParaCard(card) {
+  const col = card.closest(".col");
+  if (!col) { card.scrollIntoView({ block: "nearest" }); return; }
+  const c = col.getBoundingClientRect(), r = card.getBoundingClientRect();
+  if (r.top < c.top + 8) col.scrollTop -= (c.top + 8 - r.top);
+  else if (r.bottom > c.bottom - 8) col.scrollTop += (r.bottom - (c.bottom - 8));
 }
 function aplicarOrdem(todas, idMovida, msg) {
   const agora = Date.now();
@@ -269,14 +286,14 @@ function aplicarOrdem(todas, idMovida, msg) {
   try { localStorage.setItem("caderno-digital-ordem", "manual"); } catch {}
   persistir(); desenharLista();
   const card = document.querySelector(`.note-card[data-nota="${idMovida}"]`);
-  if (card) card.scrollIntoView({ block: "nearest" });
-  toast(msg);
+  if (card) rolarParaCard(card);
+  if (msg) toast(msg);
 }
-function moverNota(id, direcao) {
+function moverNota(id, direcao, silencioso = false) {
   const visiveis = notasDaVista();
   const idx = visiveis.findIndex(n => n.id === id);
   const alvo = visiveis[idx + direcao];
-  if (idx < 0 || !alvo || !!alvo.fixada !== !!visiveis[idx].fixada) return;
+  if (idx < 0 || !alvo || !!alvo.fixada !== !!visiveis[idx].fixada) return false;
   const sel = $("#sortSelect");
   const ordemAntes = sel.value;
   sel.value = "manual";
@@ -284,7 +301,152 @@ function moverNota(id, direcao) {
   const ia = todas.findIndex(n => n.id === id);
   const ib = todas.findIndex(n => n.id === alvo.id);
   [todas[ia], todas[ib]] = [todas[ib], todas[ia]];
-  aplicarOrdem(todas, id, direcao < 0 ? "Nota subiu ▲" : "Nota desceu ▼");
+  aplicarOrdem(todas, id, silencioso ? "" : (direcao < 0 ? "Nota subiu ▲" : "Nota desceu ▼"));
+  return true;
+}
+/* segurar ▲▼: anda casa a casa até soltar (soltou, parou) */
+let segurar = null;
+function iniciarSegurar(e, id, direcao) {
+  if (e.button !== undefined && e.button !== 0) return;
+  e.preventDefault(); e.stopPropagation();
+  pararSegurar(false);
+  segurar = { id, direcao, passos: 0, timer: null };
+  const passo = () => {
+    if (!segurar) return;
+    if (!moverNota(id, direcao, true)) { pararSegurar(true); return; }
+    segurar.passos++;
+    const btn = document.querySelector(`.note-card[data-nota="${id}"] [data-mover="${direcao < 0 ? "subir" : "descer"}"]`);
+    if (btn) btn.classList.add("segurando");
+    /* primeira repetição espera um pouco; depois acelera de leve */
+    const espera = segurar.passos === 1 ? 420 : Math.max(120, 235 - segurar.passos * 10);
+    segurar.timer = setTimeout(passo, espera);
+  };
+  const soltar = () => pararSegurar(true);
+  segurar.soltar = soltar;
+  window.addEventListener("pointerup", soltar);
+  window.addEventListener("pointercancel", soltar);
+  window.addEventListener("blur", soltar);
+  passo();
+}
+function pararSegurar(avisar) {
+  if (!segurar) return;
+  const { id, direcao, passos, timer, soltar } = segurar;
+  segurar = null;
+  clearTimeout(timer);
+  window.removeEventListener("pointerup", soltar);
+  window.removeEventListener("pointercancel", soltar);
+  window.removeEventListener("blur", soltar);
+  suprimirCliqueAte = Date.now() + 450;
+  document.querySelectorAll(".card-move button.segurando").forEach(b => b.classList.remove("segurando"));
+  if (avisar && passos > 0) {
+    const visiveis = notasDaVista();
+    const nota = visiveis.find(n => n.id === id);
+    const grupo = nota ? visiveis.filter(x => !!x.fixada === !!nota.fixada) : [];
+    const pos = grupo.findIndex(n => n.id === id) + 1;
+    toast(passos === 1
+      ? (direcao < 0 ? "Nota subiu ▲" : "Nota desceu ▼")
+      : `Nota ${direcao < 0 ? "subiu" : "desceu"} para a posição ${pos} de ${grupo.length} ${direcao < 0 ? "▲" : "▼"}`);
+  }
+}
+/* alça ⠿: arrastar a nota até a posição desejada (mouse e toque) */
+let arrasto = null;
+function iniciarArrasto(e, id) {
+  if (e.button !== undefined && e.button !== 0) return;
+  e.preventDefault(); e.stopPropagation();
+  const listaEl = $("#noteList");
+  const visiveis = notasDaVista();
+  const nota = visiveis.find(n => n.id === id);
+  if (!nota) return;
+  const grupo = visiveis.filter(x => !!x.fixada === !!nota.fixada);
+  if (grupo.length < 2) return;
+  listaEl.classList.add("arrastando-lista");
+  const cards = grupo.map(n => listaEl.querySelector(`.note-card[data-nota="${n.id}"]`)).filter(Boolean);
+  const card = cards.find(c => c.dataset.nota === id);
+  if (!card) { listaEl.classList.remove("arrastando-lista"); return; }
+  const rects = cards.map(c => c.getBoundingClientRect());
+  const orig = cards.indexOf(card);
+  const col = card.closest(".col");
+  const indicador = document.createElement("div");
+  indicador.className = "drop-indicator";
+  indicador.innerHTML = `<span></span>`;
+  listaEl.appendChild(indicador);
+  arrasto = {
+    id, card, cards, rects, orig, alvo: orig, grupo,
+    startY: e.clientY, lastY: e.clientY,
+    altura: card.offsetHeight, gap: 12,
+    topoGrupo: rects[0].top, baseGrupo: rects[rects.length - 1].bottom,
+    listaTopo: listaEl.getBoundingClientRect().top,
+    col, scrollInicial: col ? col.scrollTop : 0, timer: null,
+  };
+  card.classList.add("arrastando");
+  cards.forEach(c => { if (c !== card) c.classList.add("deslocando"); });
+  document.body.classList.add("arrastando-nota");
+  const mover = ev => { arrasto.lastY = ev.clientY; atualizarArrasto(); };
+  const soltar = () => terminarArrasto();
+  arrasto.mover = mover; arrasto.soltar = soltar;
+  window.addEventListener("pointermove", mover, { passive: false });
+  window.addEventListener("pointerup", soltar);
+  window.addEventListener("pointercancel", soltar);
+  /* rolagem automática ao encostar nas bordas da lista */
+  arrasto.timer = setInterval(() => {
+    if (!arrasto || !arrasto.col) return;
+    const c = arrasto.col.getBoundingClientRect();
+    if (arrasto.lastY < c.top + 34) arrasto.col.scrollTop -= 10;
+    else if (arrasto.lastY > c.bottom - 34) arrasto.col.scrollTop += 10;
+    else return;
+    atualizarArrasto();
+  }, 16);
+  atualizarArrasto();
+}
+function atualizarArrasto() {
+  if (!arrasto) return;
+  const a = arrasto;
+  const scrollDelta = a.col ? a.col.scrollTop - a.scrollInicial : 0;
+  const dyBruto = (a.lastY - a.startY) + scrollDelta;
+  const dyMin = a.topoGrupo - a.rects[a.orig].top;
+  const dyMax = a.baseGrupo - a.rects[a.orig].bottom;
+  const dy = Math.max(dyMin, Math.min(dyMax, dyBruto));
+  a.card.style.transform = `translateY(${dy}px) scale(1.02)`;
+  /* posição alvo: quantos centros dos outros ficaram acima do dedo/mouse */
+  const yConteudo = a.lastY + scrollDelta;
+  let alvo = 0;
+  a.cards.forEach((c, i) => {
+    if (i === a.orig) return;
+    const centro = (a.rects[i].top + a.rects[i].bottom) / 2;
+    if (centro < yConteudo) alvo++;
+  });
+  a.alvo = Math.max(0, Math.min(a.cards.length - 1, alvo));
+  const desloc = a.altura + a.gap;
+  a.cards.forEach((c, i) => {
+    if (i === a.orig) return;
+    let t = 0;
+    if (a.orig < a.alvo && i > a.orig && i <= a.alvo) t = -desloc;
+    else if (a.orig > a.alvo && i < a.orig && i >= a.alvo) t = desloc;
+    c.style.transform = t ? `translateY(${t}px)` : "";
+  });
+  /* linha mostrando onde vai soltar */
+  const semEla = a.cards.filter((_, i) => i !== a.orig);
+  const antes = semEla.slice(0, a.alvo);
+  const topoDestino = (a.topoGrupo - a.listaTopo)
+    + antes.reduce((soma, c) => soma + c.offsetHeight + a.gap, 0);
+  const ind = a.card.parentElement.querySelector(".drop-indicator");
+  if (ind) {
+    ind.style.top = `${topoDestino - 7}px`;
+    ind.querySelector("span").textContent = `Solte aqui — posição ${a.alvo + 1} de ${a.cards.length}`;
+  }
+}
+function terminarArrasto() {
+  if (!arrasto) return;
+  const a = arrasto;
+  arrasto = null;
+  clearInterval(a.timer);
+  window.removeEventListener("pointermove", a.mover);
+  window.removeEventListener("pointerup", a.soltar);
+  window.removeEventListener("pointercancel", a.soltar);
+  document.body.classList.remove("arrastando-nota");
+  suprimirCliqueAte = Date.now() + 450;
+  if (a.alvo !== a.orig) moverNotaParaPosicao(a.id, a.alvo + 1);
+  else desenharLista();
 }
 /* destino = posição final (1 = primeira) dentro do grupo visível
    (fixadas entre si, demais entre si), na vista atual */
