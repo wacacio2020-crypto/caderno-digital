@@ -353,7 +353,7 @@
       dueDate: preserved.dueDate || null,
       reminderAt: preserved.reminderAt || null,
       reminderOriginApp: preserved.reminderOriginApp || null,
-      order: preserved.order == null ? null : preserved.order,
+      order: (typeof note.ordem === "number" && isFinite(note.ordem)) ? note.ordem : (preserved.order == null ? null : preserved.order),
       createdAt: new Date(note.criadaEm || note.atualizadaEm || Date.now()).toISOString(),
       editedAt: new Date(note.atualizadaEm || Date.now()).toISOString(),
       rev: 1,
@@ -433,6 +433,7 @@
           caderno: garantirCaderno(est, doc.bookName || "Ponte"),
           tags: (doc.tags || []).map(t => "#" + t).join(" "),
           favorita: !!doc.favorite, fixada: !!doc.pinned, lixeira: !!doc.trashed,
+          ordem: (typeof doc.order === "number" && isFinite(doc.order)) ? doc.order : undefined,
           criadaEm: Date.parse(doc.createdAt) || Date.now(),
           atualizadaEm: Date.parse(doc.editedAt) || Date.now()
         };
@@ -449,6 +450,7 @@
           local.tags = (doc.tags || []).map(t => "#" + t).join(" ");
           local.favorita = !!doc.favorite;
           local.fixada = !!doc.pinned;
+          if (typeof doc.order === "number" && isFinite(doc.order)) local.ordem = doc.order;
           local.lixeira = !!doc.trashed;
           local.atualizadaEm = Date.parse(doc.editedAt) || Date.now();
           mudou = true;

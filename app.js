@@ -165,9 +165,11 @@ function notasDaVista() {
     lista = lista.filter(n => (n.titulo + " " + n.corpo + " " + n.tags + " " + nomeCaderno(n.caderno)).toLowerCase().includes(q));
   }
   const ordem = $("#sortSelect").value;
+  const pos = n => (typeof n.ordem === "number" && isFinite(n.ordem)) ? n.ordem : Infinity;
   lista.sort((a, b) =>
     (b.fixada - a.fixada) ||
-    (ordem === "az" ? a.titulo.localeCompare(b.titulo, "pt-BR")
+    (ordem === "manual" ? (pos(a) - pos(b)) || (b.atualizadaEm - a.atualizadaEm)
+     : ordem === "az" ? a.titulo.localeCompare(b.titulo, "pt-BR")
      : ordem === "old" ? a.atualizadaEm - b.atualizadaEm
      : b.atualizadaEm - a.atualizadaEm));
   return lista;
@@ -213,16 +215,65 @@ function desenharLista() {
   $("#listTitle").textContent = busca ? `Busca: “${busca}”` : tituloVista();
   $("#listCount").textContent = `${lista.length} nota${lista.length === 1 ? "" : "s"}`;
   $("#emptyList").hidden = lista.length > 0;
-  $("#noteList").innerHTML = lista.map(n => `
-    <button class="note-card ${n.id === notaAbertaId ? "active" : ""}" data-nota="${n.id}">
-      <h3>${n.fixada ? "📌" : ""}${esc(n.titulo || "Sem título")}${n.favorita ? '<span class="fav">★</span>' : ""}</h3>
-      <p>${esc(n.corpo.replace(/[#>*`\-|\[\]]/g, " ").replace(/\s+/g, " ").trim().slice(0, 140)) || "Nota vazia"}</p>
-      <div class="card-meta">
-        ${tagsDe(n).slice(0, 3).map(t => `<span class="mini-tag" style="--c:${corDe(t)}">${esc(t)}</span>`).join("")}
-        <span class="card-date">${new Date(n.atualizadaEm).toLocaleDateString("pt-BR")}</span>
+  $("#noteList").innerHTML = lista.map((n, i) => {
+    const grupo = lista.filter(x => !!x.fixada === !!n.fixada);
+    const gi = grupo.indexOf(n);
+    return `
+    <article class="note-card ${n.id === notaAbertaId ? "active" : ""}" data-nota="${n.id}" tabindex="0" role="button" aria-label="${esc(n.titulo || "Sem título")}">
+      <div class="card-main">
+        <h3>${n.fixada ? "📌" : ""}${esc(n.titulo || "Sem título")}${n.favorita ? '<span class="fav">★</span>' : ""}</h3>
+        <p>${esc(n.corpo.replace(/[#>*`\-|\[\]]/g, " ").replace(/\s+/g, " ").trim().slice(0, 140)) || "Nota vazia"}</p>
+        <div class="card-meta">
+          ${tagsDe(n).slice(0, 3).map(t => `<span class="mini-tag" style="--c:${corDe(t)}">${esc(t)}</span>`).join("")}
+          <span class="card-date">${new Date(n.atualizadaEm).toLocaleDateString("pt-BR")}</span>
+        </div>
       </div>
-    </button>`).join("");
-  $("#noteList").querySelectorAll("[data-nota]").forEach(b => b.onclick = () => abrirNota(b.dataset.nota));
+      <div class="card-move" aria-label="Reorganizar nota">
+        <button type="button" data-mover="subir" data-id="${n.id}" title="Subir nota" aria-label="Subir nota" ${gi === 0 ? "disabled" : ""}>▲</button>
+        <button type="button" data-mover="descer" data-id="${n.id}" title="Descer nota" aria-label="Descer nota" ${gi === grupo.length - 1 ? "disabled" : ""}>▼</button>
+      </div>
+    </article>`;
+  }).join("");
+  $("#noteList").querySelectorAll("[data-nota]").forEach(b => {
+    b.onclick = e => { if (!e.target.closest("[data-mover]")) abrirNota(b.dataset.nota); };
+    b.onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && !e.target.closest("[data-mover]")) { e.preventDefault(); abrirNota(b.dataset.nota); } };
+  });
+  $("#noteList").querySelectorAll("[data-mover]").forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    moverNota(b.dataset.id, b.dataset.mover === "subir" ? -1 : 1);
+  });
+}
+
+/* ---------- subir / descer nota (igual aos outros cadernos) ----------
+   ▲▼ discretos no cartão; a ordem fica guardada na nota (campo ordem,
+   que a ponte leva como order) e a lista passa para "Minha ordem".
+   Fixadas continuam no topo: subir/descer não fixa nem desafixa. */
+function moverNota(id, direcao) {
+  const visiveis = notasDaVista();
+  const idx = visiveis.findIndex(n => n.id === id);
+  const alvo = visiveis[idx + direcao];
+  if (idx < 0 || !alvo || !!alvo.fixada !== !!visiveis[idx].fixada) return;
+  /* sequência completa (fora da lixeira) na ordem atual, como no Aponta:
+     notas fora do filtro mantêm o lugar relativo */
+  const sel = $("#sortSelect");
+  const ordemAntes = sel.value;
+  sel.value = "manual";
+  const todas = estado.notas.filter(n => !n.lixeira).slice().sort((a, b) =>
+    (b.fixada - a.fixada) ||
+    ((ordemAntes === "manual" ? ((typeof a.ordem === "number" ? a.ordem : 1e15) - (typeof b.ordem === "number" ? b.ordem : 1e15)) : 0) ||
+     (ordemAntes === "az" ? a.titulo.localeCompare(b.titulo, "pt-BR")
+      : ordemAntes === "old" ? a.atualizadaEm - b.atualizadaEm
+      : b.atualizadaEm - a.atualizadaEm)));
+  todas.forEach((n, i) => { n.ordem = (i + 1) * 10; });
+  const a = estado.notas.find(n => n.id === id);
+  const b = estado.notas.find(n => n.id === alvo.id);
+  [a.ordem, b.ordem] = [b.ordem, a.ordem];
+  a.atualizadaEm = b.atualizadaEm = Date.now();
+  try { localStorage.setItem("caderno-digital-ordem", "manual"); } catch {}
+  persistir(); desenharLista();
+  const card = document.querySelector(`.note-card[data-nota="${id}"]`);
+  if (card) { card.scrollIntoView({ block: "nearest" }); }
+  toast(direcao < 0 ? "Nota subiu ▲" : "Nota desceu ▼");
 }
 
 /* ---------- editor ---------- */
@@ -262,6 +313,8 @@ function criarNota({ titulo = "Nova nota", corpo = "", caderno, tags = "" } = {}
   const n = { id: uid(), titulo, corpo, caderno: destino, tags,
               favorita: false, fixada: false, lixeira: false,
               criadaEm: Date.now(), atualizadaEm: Date.now() };
+  const ordens = estado.notas.filter(x => typeof x.ordem === "number").map(x => x.ordem);
+  n.ordem = ordens.length ? Math.min(...ordens) - 10 : 10;
   estado.notas.unshift(n);
   if (vista === "lixeira" || vista === "favoritas" || vista.startsWith("tag:")) vista = destino;
   notaAbertaId = n.id; previa = false;
@@ -410,7 +463,11 @@ function ligarEventos() {
   });
 
   $("#globalSearch").addEventListener("input", e => { busca = e.target.value.trim(); desenharLista(); });
-  $("#sortSelect").onchange = desenharLista;
+  try { const o = localStorage.getItem("caderno-digital-ordem"); if (o) $("#sortSelect").value = o; } catch {}
+  $("#sortSelect").onchange = e => {
+    try { localStorage.setItem("caderno-digital-ordem", e.target.value); } catch {}
+    desenharLista();
+  };
   document.addEventListener("keydown", e => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("#globalSearch").focus(); }
     if (e.key === "Escape") $("#templatesModal").hidden = true;
