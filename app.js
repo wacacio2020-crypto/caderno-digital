@@ -325,9 +325,10 @@ const TEMAS = [
   { id: "cafe", nome: "Café", desc: "creme e espresso", cor: "#f1e4d3", amostra: ["#4a2f22", "#f1e4d3", "#fbf3e6", "#b3543f"] },
 ];
 const COR_TEMA = Object.fromEntries(TEMAS.map(t => [t.id, t.cor]));
-function aplicarTema(tema, mostrarCapa = false) {
+function aplicarTema(tema, mostrarCapa = false, persistir = true) {
   document.documentElement.dataset.theme = tema;
-  localStorage.setItem("caderno-digital-tema", tema);
+  /* prévia ao passar o mouse não grava: só o clique confirma e guarda */
+  if (persistir) { try { localStorage.setItem("caderno-digital-tema", tema); } catch {} }
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta && COR_TEMA[tema]) meta.content = COR_TEMA[tema];
   document.querySelectorAll("[data-tema]").forEach(b => {
@@ -390,14 +391,20 @@ function ligarEventos() {
   document.addEventListener("click", () => { if (!painel.hidden) fecharPainel(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !painel.hidden) fecharPainel(); });
   grade.querySelectorAll("[data-tema]").forEach(b => {
-    b.addEventListener("mouseenter", () => aplicarTema(b.dataset.tema));
-    b.addEventListener("focus", () => aplicarTema(b.dataset.tema));
-    b.onclick = () => {
+    b.addEventListener("mouseenter", () => aplicarTema(b.dataset.tema, false, false));
+    b.addEventListener("focus", () => aplicarTema(b.dataset.tema, false, false));
+    const confirmar = () => {
+      if (painel.hidden && temaConfirmado === b.dataset.tema) return;
       const anterior = temaConfirmado;
       temaConfirmado = b.dataset.tema;
       aplicarTema(b.dataset.tema, b.dataset.tema === "papel" && anterior !== "papel");
       fecharPainel(false);
+      toast(`Tema ${b.querySelector("strong")?.textContent || b.dataset.tema} aplicado`);
     };
+    /* confirma já no apertar do mouse: a prévia muda o tamanho da barra e o
+       painel pode se mexer antes do clique completar, revertendo a escolha */
+    b.addEventListener("pointerdown", e => { e.preventDefault(); confirmar(); });
+    b.onclick = confirmar;
   });
   painel.addEventListener("mouseleave", () => {
     if (document.documentElement.dataset.theme !== temaConfirmado) aplicarTema(temaConfirmado);
