@@ -231,6 +231,7 @@ function desenharLista() {
       <div class="card-move" aria-label="Reorganizar nota">
         <button type="button" data-mover="subir" data-id="${n.id}" title="Subir nota" aria-label="Subir nota" ${gi === 0 ? "disabled" : ""}>▲</button>
         <button type="button" data-mover="descer" data-id="${n.id}" title="Descer nota" aria-label="Descer nota" ${gi === grupo.length - 1 ? "disabled" : ""}>▼</button>
+        <button type="button" data-mover="posicao" data-id="${n.id}" title="Mover para posição…" aria-label="Mover para posição" ${grupo.length < 2 ? "disabled" : ""}>✋</button>
       </div>
     </article>`;
   }).join("");
@@ -240,40 +241,113 @@ function desenharLista() {
   });
   $("#noteList").querySelectorAll("[data-mover]").forEach(b => b.onclick = e => {
     e.stopPropagation();
-    moverNota(b.dataset.id, b.dataset.mover === "subir" ? -1 : 1);
+    if (b.dataset.mover === "posicao") abrirMoverPara(b.dataset.id);
+    else moverNota(b.dataset.id, b.dataset.mover === "subir" ? -1 : 1);
   });
 }
 
-/* ---------- subir / descer nota (igual aos outros cadernos) ----------
-   ▲▼ discretos no cartão; a ordem fica guardada na nota (campo ordem,
-   que a ponte leva como order) e a lista passa para "Minha ordem".
-   Fixadas continuam no topo: subir/descer não fixa nem desafixa. */
-function moverNota(id, direcao) {
-  const visiveis = notasDaVista();
-  const idx = visiveis.findIndex(n => n.id === id);
-  const alvo = visiveis[idx + direcao];
-  if (idx < 0 || !alvo || !!alvo.fixada !== !!visiveis[idx].fixada) return;
-  /* sequência completa (fora da lixeira) na ordem atual, como no Aponta:
-     notas fora do filtro mantêm o lugar relativo */
-  const sel = $("#sortSelect");
-  const ordemAntes = sel.value;
-  sel.value = "manual";
-  const todas = estado.notas.filter(n => !n.lixeira).slice().sort((a, b) =>
+/* ---------- subir / descer / mover para posição (igual aos outros) ----------
+   ▲▼ andam uma casa; ✋ abre "Mover para..." com a lista numerada e
+   campo de posição: a nota vai direto para onde ele quiser, do fim
+   para o começo e vice-versa. A ordem fica guardada na nota (campo
+   ordem, que a ponte leva como order) e a lista passa para
+   "Minha ordem". Fixadas continuam no topo: mover não fixa/desafixa. */
+function sequenciaCompleta(ordemAntes) {
+  return estado.notas.filter(n => !n.lixeira).slice().sort((a, b) =>
     (b.fixada - a.fixada) ||
     ((ordemAntes === "manual" ? ((typeof a.ordem === "number" ? a.ordem : 1e15) - (typeof b.ordem === "number" ? b.ordem : 1e15)) : 0) ||
      (ordemAntes === "az" ? a.titulo.localeCompare(b.titulo, "pt-BR")
       : ordemAntes === "old" ? a.atualizadaEm - b.atualizadaEm
       : b.atualizadaEm - a.atualizadaEm)));
-  todas.forEach((n, i) => { n.ordem = (i + 1) * 10; });
-  const a = estado.notas.find(n => n.id === id);
-  const b = estado.notas.find(n => n.id === alvo.id);
-  [a.ordem, b.ordem] = [b.ordem, a.ordem];
-  a.atualizadaEm = b.atualizadaEm = Date.now();
+}
+function aplicarOrdem(todas, idMovida, msg) {
+  const agora = Date.now();
+  todas.forEach((n, i) => {
+    const nova = (i + 1) * 10;
+    if (n.ordem !== nova) { n.ordem = nova; n.atualizadaEm = agora; }
+  });
   try { localStorage.setItem("caderno-digital-ordem", "manual"); } catch {}
   persistir(); desenharLista();
-  const card = document.querySelector(`.note-card[data-nota="${id}"]`);
-  if (card) { card.scrollIntoView({ block: "nearest" }); }
-  toast(direcao < 0 ? "Nota subiu ▲" : "Nota desceu ▼");
+  const card = document.querySelector(`.note-card[data-nota="${idMovida}"]`);
+  if (card) card.scrollIntoView({ block: "nearest" });
+  toast(msg);
+}
+function moverNota(id, direcao) {
+  const visiveis = notasDaVista();
+  const idx = visiveis.findIndex(n => n.id === id);
+  const alvo = visiveis[idx + direcao];
+  if (idx < 0 || !alvo || !!alvo.fixada !== !!visiveis[idx].fixada) return;
+  const sel = $("#sortSelect");
+  const ordemAntes = sel.value;
+  sel.value = "manual";
+  const todas = sequenciaCompleta(ordemAntes);
+  const ia = todas.findIndex(n => n.id === id);
+  const ib = todas.findIndex(n => n.id === alvo.id);
+  [todas[ia], todas[ib]] = [todas[ib], todas[ia]];
+  aplicarOrdem(todas, id, direcao < 0 ? "Nota subiu ▲" : "Nota desceu ▼");
+}
+/* destino = posição final (1 = primeira) dentro do grupo visível
+   (fixadas entre si, demais entre si), na vista atual */
+function moverNotaParaPosicao(id, destino) {
+  const visiveis = notasDaVista();
+  const nota = visiveis.find(n => n.id === id);
+  if (!nota) return false;
+  const grupo = visiveis.filter(x => !!x.fixada === !!nota.fixada);
+  const atual = grupo.findIndex(n => n.id === id);
+  destino = Math.max(1, Math.min(grupo.length, Math.round(destino) || 0));
+  if (!destino || destino - 1 === atual) { toast(`A nota já está na posição ${atual + 1}`); return false; }
+  const sel = $("#sortSelect");
+  const ordemAntes = sel.value;
+  sel.value = "manual";
+  const todas = sequenciaCompleta(ordemAntes);
+  const novoGrupo = grupo.filter(n => n.id !== id);
+  novoGrupo.splice(destino - 1, 0, nota);
+  /* notas fora do filtro mantêm o lugar: só os lugares do grupo mudam */
+  const lugares = todas.map((n, i) => grupo.some(g => g.id === n.id) ? i : -1).filter(i => i >= 0);
+  lugares.forEach((lugar, k) => { todas[lugar] = novoGrupo[k]; });
+  aplicarOrdem(todas, id, `Nota movida para a posição ${destino} de ${grupo.length} ✋`);
+  return true;
+}
+function abrirMoverPara(id) {
+  const visiveis = notasDaVista();
+  const nota = visiveis.find(n => n.id === id);
+  if (!nota) return;
+  const grupo = visiveis.filter(x => !!x.fixada === !!nota.fixada);
+  const atual = grupo.findIndex(n => n.id === id) + 1;
+  document.querySelector("#moverModal")?.remove();
+  const modal = document.createElement("div");
+  modal.id = "moverModal"; modal.className = "modal";
+  modal.innerHTML = `
+    <div class="modal-card mover-card" role="dialog" aria-label="Mover nota para posição">
+      <div class="modal-head"><h2>✋ Mover para…</h2><button class="icon-btn" data-fechar aria-label="Fechar">✕</button></div>
+      <p class="mover-desc">“${esc(nota.titulo || "Sem título")}” está na posição <strong>${atual} de ${grupo.length}</strong>${nota.fixada ? " (entre as fixadas)" : (visiveis.some(x => x.fixada) ? " (depois das fixadas, que ficam no topo)" : "")}. Toque na posição desejada ou digite o número:</p>
+      <div class="mover-lista">
+        ${grupo.map((n, i) => `<button type="button" class="mover-pos ${n.id === id ? "atual" : ""}" data-pos="${i + 1}" ${n.id === id ? "disabled" : ""}>
+          <span class="mover-num">${i + 1}</span><span class="mover-titulo">${esc(n.titulo || "Sem título")}</span>${n.id === id ? '<span class="mover-aqui">← está aqui</span>' : ""}
+        </button>`).join("")}
+      </div>
+      <form class="mover-form">
+        <label>Ir para a posição <input type="number" min="1" max="${grupo.length}" step="1" value="${atual}" aria-label="Posição desejada"> de ${grupo.length}</label>
+        <button type="submit" class="btn primary">Mover</button>
+        <button type="button" class="btn ghost" data-fechar>Cancelar</button>
+      </form>
+    </div>`;
+  document.body.appendChild(modal);
+  const fechar = () => { modal.remove(); document.removeEventListener("keydown", escFecha); };
+  const escFecha = e => { if (e.key === "Escape") fechar(); };
+  document.addEventListener("keydown", escFecha);
+  modal.addEventListener("click", e => { if (e.target === modal) fechar(); });
+  modal.querySelectorAll("[data-fechar]").forEach(b => b.onclick = fechar);
+  modal.querySelectorAll("[data-pos]").forEach(b => b.onclick = () => {
+    if (moverNotaParaPosicao(id, Number(b.dataset.pos))) fechar();
+  });
+  modal.querySelector(".mover-form").onsubmit = e => {
+    e.preventDefault();
+    const v = Number(modal.querySelector("input[type=number]").value);
+    if (!(v >= 1 && v <= grupo.length)) { toast(`Digite uma posição de 1 a ${grupo.length}`); return; }
+    if (moverNotaParaPosicao(id, v)) fechar();
+  };
+  modal.querySelector("input[type=number]").select();
 }
 
 /* ---------- editor ---------- */

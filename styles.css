@@ -492,3 +492,17 @@ body.cd-bloqueado .layout,body.cd-bloqueado .topbar{filter:blur(7px);pointer-eve
 .card-move button:hover:not(:disabled){opacity:1;background:var(--bg4);border-color:var(--border);color:var(--text)}
 .card-move button:disabled{opacity:.15!important;cursor:default}
 @media (hover:none){.card-move button{opacity:.6}}
+
+/* ✋ mover para posição: lista numerada, legível em todos os temas */
+.mover-card{width:min(480px,92vw)}
+.mover-desc{color:var(--text2);font-size:13.5px;margin:-6px 0 14px}
+.mover-desc strong{color:var(--text)}
+.mover-lista{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto;margin-bottom:16px}
+.mover-pos{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:13.5px;cursor:pointer;transition:.13s}
+.mover-pos:hover:not(:disabled){background:var(--soft);border-color:var(--border2)}
+.mover-pos.atual{opacity:.65;cursor:default;border-style:dashed}
+.mover-num{flex:none;width:26px;height:26px;border-radius:99px;background:var(--grad);color:#fff;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center}
+.mover-titulo{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mover-aqui{flex:none;color:var(--text2);font-size:12px;font-weight:600}
+.mover-form{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--text2);font-size:13.5px}
+.mover-form input{width:70px;padding:9px 10px;border-radius:10px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-weight:700;text-align:center}
