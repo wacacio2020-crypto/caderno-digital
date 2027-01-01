@@ -24,7 +24,13 @@ for (const rel of binarios) {
   else writeFileSync(destino, Buffer.from(readFileSync(join(raiz, "assets-b64", rel + ".b64"), "utf8").trim(), "base64"));
 }
 // ícone do Tauri (gerado na compilação a partir do mesmo PNG)
+// O Windows exige icon.ico para gerar o recurso do executável; ele viaja
+// como texto .b64 no repositório e é restaurado aqui, igual aos PNGs.
 const tauriIcons = join(raiz, "src-tauri", "icons");
 mkdirSync(tauriIcons, { recursive: true });
 cpSync(join(dist, "icon.png"), join(tauriIcons, "icon.png"));
+const icoLocal = join(raiz, "icon.ico");
+if (existsSync(icoLocal)) cpSync(icoLocal, join(tauriIcons, "icon.ico"));
+else writeFileSync(join(tauriIcons, "icon.ico"),
+  Buffer.from(readFileSync(join(raiz, "assets-b64", "icon.ico.b64"), "utf8").trim(), "base64"));
 console.log("dist pronto:", dist);
