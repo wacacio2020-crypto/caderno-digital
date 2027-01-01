@@ -538,3 +538,83 @@ body.arrastando-nota{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .anexo-barra i{display:block;height:100%;background:var(--grad);transition:width .2s}
 .anexo-acoes{display:flex;gap:6px;flex-wrap:wrap}
 .anexo-acoes .btn{text-decoration:none}
+
+/* ============================================================
+   CELULAR — uma coluna por vez: Cadernos → Notas → Nota,
+   com barra de navegação embaixo. Nada cortado à direita.
+   ============================================================ */
+.mobile-nav{display:none}
+.mobile-only{display:none}
+@media(max-width:760px){
+  html,body{overflow-x:hidden;max-width:100vw}
+  img,video,iframe,table{max-width:100%}
+  /* topo cabe: marca + ações numa linha, busca na linha de baixo */
+  .topbar{flex-wrap:wrap;gap:8px 10px;padding:8px 12px;min-height:0}
+  .brand{min-width:0;gap:9px}
+  .brand small{display:none}
+  .brand strong{font-size:22px;white-space:nowrap}
+  [data-theme="papel"] .brand strong{font-size:26px}
+  .cd-icon{width:38px;height:38px;border-radius:11px}
+  .top-actions{gap:7px;margin-left:auto;flex-wrap:nowrap}
+  .top-actions .btn{padding:8px 11px;font-size:12.5px}
+  #btnTemplates{display:none}
+  .theme-btn{padding:8px 10px;gap:6px}
+  .theme-btn-swatch{width:22px;height:15px}
+  .top-search{order:3;flex:1 1 100%;max-width:none;height:38px;padding:0 13px}
+  /* uma coluna por vez */
+  .layout{display:block;flex:1;min-height:0;padding-bottom:64px}
+  .col{display:none;height:100%;overflow-y:auto;overflow-x:hidden;border-right:none}
+  body[data-view="cadernos"] .notebooks{display:flex}
+  body[data-view="notas"] .notes{display:block}
+  body[data-view="editor"] .editor{display:block;position:static}
+  .notebooks,.notes{padding:14px 12px}
+  .editor{padding:12px 10px 20px}
+  [data-theme="papel"] .editor{padding:12px 10px 20px}
+  .editor-inner{max-width:100%;min-width:0}
+  [data-theme="papel"] .editor-inner{padding:18px 16px 22px 44px;
+    background:linear-gradient(90deg,transparent 0 32px,var(--margin) 32px 34px,transparent 34px),
+    repeating-linear-gradient(0deg,rgba(120,90,50,.03) 0 1px,transparent 1px 6px),
+    linear-gradient(180deg,#fffdf6,#fbf3df)}
+  .ribbon{display:none!important}
+  .stitch,.spiral{display:none!important}
+  .mobile-only{display:inline-flex}
+  .editor-toolbar{flex-wrap:wrap;gap:7px;margin-bottom:12px}
+  .editor-toolbar select{max-width:42vw;min-width:0}
+  .editor-toolbar .spacer{display:none}
+  .editor-toolbar .btn-group{margin-left:auto}
+  .note-title{font-size:30px;min-width:0}
+  [data-theme="papel"] .note-title{font-size:36px}
+  .meta-row{flex-wrap:wrap;gap:6px 10px}
+  .note-tags{flex:1 1 100%}
+  .note-body,.note-preview{font-size:16.5px;min-height:42vh;overflow-wrap:break-word}
+  .note-preview{overflow-x:auto}
+  .editor-foot{flex-wrap:wrap;gap:4px 12px}
+  .notes-head{flex-wrap:wrap;gap:8px}
+  .notes-head select{max-width:52vw}
+  .note-card{padding:14px 12px 13px 34px}
+  .side-foot .btn-group{flex-wrap:wrap}
+  .side-foot .btn{flex:1 1 30%;padding:9px 6px;font-size:12px}
+  /* painel de temas e janelas cabem na tela */
+  .theme-panel{position:fixed;left:8px;right:8px;top:118px;width:auto;max-height:calc(100dvh - 190px);overflow-y:auto}
+  .theme-grid{grid-template-columns:1fr;max-height:none}
+  .modal-card{width:94vw;max-height:90dvh;overflow-y:auto;padding:18px 14px}
+  .template-grid{grid-template-columns:1fr}
+  .lock-card{padding:26px 18px;width:min(360px,94vw)}
+  .toast{max-width:92vw;text-align:center;bottom:78px}
+  .anexos-grade{grid-template-columns:1fr}
+  .anexo-previa iframe{height:280px}
+  /* barra de navegação embaixo */
+  .mobile-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15;
+    background:var(--topbar);border-top:1px solid var(--border);backdrop-filter:blur(14px);
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .mobile-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;
+    padding:6px 4px;border-radius:12px;font-size:19px;line-height:1.15;color:var(--text2)}
+  .mobile-nav button span{font-size:11.5px;font-weight:650}
+  .mobile-nav button.active{background:var(--soft);color:var(--text);box-shadow:inset 0 0 0 1px var(--border2)}
+}
+@media(max-width:760px){
+  /* vence a regra antiga .editor.open (fixo por cima do topo) */
+  .layout .editor{display:none;position:static;inset:auto}
+  body[data-view="editor"] .layout .editor{display:block}
+  .topbar{z-index:16}
+}

@@ -194,14 +194,14 @@ function desenharCadernos() {
     `<div class="nb-sep"></div>` +
     estado.cadernos.map(c => item(c) + (c.filhos || []).map(f => item(f, true)).join("")).join("") +
     `<div class="nb-sep"></div>` + item(ESPECIAIS[2]);
-  nav.querySelectorAll("[data-vista]").forEach(b => b.onclick = () => { vista = b.dataset.vista; desenharTudo(); });
+  nav.querySelectorAll("[data-vista]").forEach(b => b.onclick = () => { vista = b.dataset.vista; desenharTudo(); mostrarVista("notas"); });
 
   const tags = {};
   estado.notas.filter(n => !n.lixeira).forEach(n => tagsDe(n).forEach(t => tags[t] = (tags[t] || 0) + 1));
   $("#tagList").innerHTML = Object.entries(tags).sort((a, b) => b[1] - a[1])
     .map(([t, q]) => `<button class="tag-chip ${vista === "tag:" + t ? "active" : ""}" data-tag="${esc(t)}" style="--c:${corDe(t)}">${esc(t)}<span class="count">${q}</span></button>`).join("")
     || `<span style="color:var(--text3);font-size:12.5px">Sem tags ainda</span>`;
-  $("#tagList").querySelectorAll("[data-tag]").forEach(b => b.onclick = () => { vista = "tag:" + b.dataset.tag; desenharTudo(); });
+  $("#tagList").querySelectorAll("[data-tag]").forEach(b => b.onclick = () => { vista = "tag:" + b.dataset.tag; desenharTudo(); mostrarVista("notas"); });
 }
 
 /* ---------- desenho: lista de notas ---------- */
@@ -542,7 +542,7 @@ function desenharEditor() {
 }
 function desenharTudo() { desenharCadernos(); desenharLista(); desenharEditor(); }
 
-function abrirNota(id) { notaAbertaId = id; previa = false; desenharLista(); desenharEditor(); }
+function abrirNota(id) { notaAbertaId = id; previa = false; desenharLista(); desenharEditor(); mostrarVista("editor"); }
 function tocar(n) { n.atualizadaEm = Date.now(); persistir(); }
 
 function criarNota({ titulo = "Nova nota", corpo = "", caderno, tags = "" } = {}) {
@@ -555,7 +555,7 @@ function criarNota({ titulo = "Nova nota", corpo = "", caderno, tags = "" } = {}
   estado.notas.unshift(n);
   if (vista === "lixeira" || vista === "favoritas" || vista.startsWith("tag:")) vista = destino;
   notaAbertaId = n.id; previa = false;
-  persistir(); desenharTudo();
+  persistir(); desenharTudo(); mostrarVista("editor");
   $("#noteTitle").focus(); $("#noteTitle").select();
   return n;
 }
@@ -632,7 +632,19 @@ function aplicarTema(tema, persistir = true) {
   if (sw) sw.style.background = `linear-gradient(90deg, ${atual.amostra[0]} 0 34%, ${atual.amostra[1]} 34% 67%, ${atual.amostra[2]} 67% 100%)`;
 }
 /* ---------- eventos ---------- */
+
+/* celular: uma coluna por vez (Cadernos → Notas → Nota) */
+function mostrarVista(v) {
+  document.body.dataset.view = v;
+  document.querySelectorAll("[data-mobile-view]").forEach(b =>
+    b.classList.toggle("active", b.dataset.mobileView === v));
+}
+
 function ligarEventos() {
+  document.querySelectorAll("[data-mobile-view]").forEach(b =>
+    b.onclick = () => mostrarVista(b.dataset.mobileView));
+  const voltar = $("#btnVoltarNotas");
+  if (voltar) voltar.onclick = () => mostrarVista("notas");
   /* menu em cascata de temas: amostras visuais, prévia ao passar o mouse */
   const grade = $("#temaGrade"), painel = $("#temaPainel"), btnTema = $("#btnTema");
   grade.innerHTML = TEMAS.map(t => `
@@ -699,7 +711,7 @@ function ligarEventos() {
     toast(`Nota criada pelo modelo ${m.nome}`);
   });
 
-  $("#globalSearch").addEventListener("input", e => { busca = e.target.value.trim(); desenharLista(); });
+  $("#globalSearch").addEventListener("input", e => { busca = e.target.value.trim(); desenharLista(); if (busca) mostrarVista("notas"); });
   try { const o = localStorage.getItem("caderno-digital-ordem"); if (o) $("#sortSelect").value = o; } catch {}
   $("#sortSelect").onchange = e => {
     try { localStorage.setItem("caderno-digital-ordem", e.target.value); } catch {}
@@ -745,13 +757,13 @@ function ligarEventos() {
     const n = notaAberta(); if (!n) return;
     if (!confirm(`Excluir definitivamente “${n.titulo}”? Não dá para desfazer.`)) return;
     estado.notas = estado.notas.filter(x => x.id !== n.id);
-    notaAbertaId = null; persistir(); desenharTudo(); toast("Nota excluída");
+    notaAbertaId = null; persistir(); desenharTudo(); mostrarVista("notas"); toast("Nota excluída");
   };
   $("#btnNewNotebook").onclick = () => {
     const nome = prompt("Nome do novo caderno:");
     if (!nome || !nome.trim()) return;
     const c = { id: "nb-" + uid(), nome: nome.trim(), icone: "📓" };
-    estado.cadernos.push(c); vista = c.id; persistir(); desenharTudo();
+    estado.cadernos.push(c); vista = c.id; persistir(); desenharTudo(); mostrarVista("notas");
     toast(`Caderno “${c.nome}” criado`);
   };
   $("#btnBackup").onclick = () => {
@@ -791,5 +803,6 @@ window.CadernoApp = {
   const primeira = notasDaVista()[0];
   notaAbertaId = primeira ? primeira.id : null;
   ligarEventos();
+  mostrarVista("notas");
   desenharTudo();
 })();
